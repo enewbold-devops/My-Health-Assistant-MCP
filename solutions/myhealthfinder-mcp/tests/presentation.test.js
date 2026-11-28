@@ -20,7 +20,7 @@ test("both tools use a registered self-contained MCP Apps resource", () => {
   assert.deepEqual(resource._meta, descriptor._meta);
   assert.match(resource.text, /ui\/initialize/);
   assert.match(resource.text, /ui\/notifications\/tool-result/);
-  assert.match(resource.text, /<a href="https:\/\/odphp.health.gov\/myhealthfinder"[^>]*><img alt="MyHealthfinder"/);
+  assert.match(resource.text, /https:\/\/odphp.health.gov\/themes\/custom\/healthfinder\/images\/MyHF.svg/);
 });
 
 test("catalog results carry the locale and selectable IDs through to the model", () => {

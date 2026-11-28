@@ -10,7 +10,8 @@
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "test": "node --test"
+    "test": "node --test",
+    "build": "node scripts/build-ui.js"
   },
   "author": "",
   "license": "ISC",
@@ -20,9 +21,12 @@
     "@modelcontextprotocol/server": "2.4.0",
     "esbuild": "^0.28.2",
     "parse5": "8.1.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@modelcontextprotocol/client": "2.4.0"
+    "@modelcontextprotocol/client": "2.4.0",
+    "jsdom": "^31.0.1"
   }
 }
