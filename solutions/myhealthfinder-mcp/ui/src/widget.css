@@ -1,0 +1,7 @@
+:root { color-scheme: light; font: 16px/1.55 system-ui, sans-serif; background: white; color: #34343d; }
+body { margin: 0; padding: 12px; background: white; }
+main { max-width: 640px; margin: auto; }
+.mhf-card article { margin-top: 20px; overflow-wrap: anywhere; }
+.mhf-card article h2 { margin-top: 1em; }
+.mhf-card article a:link, .mhf-card article a:visited { color: #2b388f; }
+.mhf-card table { display: block; max-width: 100%; overflow-x: auto; }

@@ -1,5 +1,13 @@
 # MyHealthfinder MCP development readiness
 
+## React card integration — November 28, 2026
+
+The uploaded branding kit's React components and fixed-light stylesheet are now the basis of the generated MCP Apps resource. The integration adds a linked publisher logo, inert article-node rendering, live-tool navigation and an explicit English fallback. `npm run build` produces the self-contained resource consumed by the existing stateless server. This is a presentation change; it does not enable additional tools or implement the proposed navigation skills.
+
+The card uses optional ChatGPT widget-scoped state for its current public result and a concise model-visible selection context. It does not persist prompts, create application-managed sessions or change the Tier 1 request boundary. This state is not guaranteed across conversations or devices; host-controlled tool selection and replies cannot be forced into a card. See the [OpenAI UI and state guidance](https://developers.openai.com/plugins/build/chatgpt-ui). The integration follows the shared [engineering instructions](../../references/shared/AGENTS.md), [profile selection](../../references/shared/docs/architecture/profiles/README.md), and [Tier 1 constraints](../../references/shared/docs/architecture/profiles/tier-1-public-stateless-mcp.md). The existing source-projection and MCP transport patterns remain in place; React and a build step replace the hand-written DOM renderer.
+
+Local build and 22 offline tests passed, including protocol discovery, tool handoffs, article rendering, card remount, pagination, failure recovery and the explicit language choice. The previously installed plugin's catalog call returned an internal error during this integration, and this environment's proxy rejected a direct connection to ODPHP. Live retrieval from this checkout, the updated resource in ChatGPT, visual/accessibility checks in the host, and the existing release and attribution gates therefore remain **NOT VERIFIED**. Earlier ChatGPT evidence below describes the earlier implementation, not this revision.
+
 **November 28, 2026 — two-tool development plugin tested in ChatGPT.** The owner connected the local Node origin on `develop` through Cloudflare Tunnel. ChatGPT opened a Spanish article and waited for an explicit choice before opening an English fallback. One title-attribution issue remains in the generated chat reply. Public Site hosting and use by other workspaces are later milestones. [Run and connect the prototype](../../README.md)
 
 ## Implemented tool contracts (v1.0.0)
