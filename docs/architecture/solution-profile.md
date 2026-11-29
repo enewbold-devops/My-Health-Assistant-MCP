@@ -2,7 +2,7 @@
 
 ## Category and search cards — November 29, 2026
 
-The working-tree widget supports category browsing and controlled-group search using the same React card, button, linked publisher SVG and fixed-light branding kit as the topic views. An SVG arrow is shared by the existing topic rows and new search rows. Category titles remain noninteractive; selecting a separate search group is explicit. Widget actions carry the current language and validated tool arguments. Resource URI `ui://myhealthfinder/topics-v2.html` prevents clients from reusing the previous widget after this change. See [discovery card design and verification](discovery-card-design.md). Browser tests use synthetic fixture results; actual installed-client behavior, live publisher content and publisher rights remain not verified.
+The widget supports catalog browsing, publisher categories, controlled-group search and article detail through the MCP Apps SDK. These cards share the React branding kit and versioned resource `ui://myhealthfinder/topics-v3.html`. Hosted tool results are validated against the corresponding MCP tool schema. Card actions carry the current language, and article navigation preserves the previous results page. See [discovery card design and verification](discovery-card-design.md). Local widget checks use synthetic fixture results. Actual installed-client behavior, live publisher content and publisher rights remain not verified.
 
 ## Development refactor and discovery tools — November 28, 2026
 

@@ -32,10 +32,10 @@ test('category preview keeps rows noninteractive and pages with a distinct topic
   await until(() => doc.querySelector('.mhf-category-row')?.textContent === 'Sample category D');
   [...doc.querySelectorAll('.mhf-card button')].find(x => x.textContent === 'Explore topic groups').click();
   await until(() => doc.querySelector('#category-group'));
-  assert.equal(doc.querySelector('.mhf-search-form button[type=submit]').disabled, true);
+  assert.equal(doc.querySelector('.mhf-search-form button').disabled, true);
   select(win, '#category-group', 'healthy-living');
-  await until(() => !doc.querySelector('.mhf-search-form button[type=submit]').disabled);
-  doc.querySelector('.mhf-search-form').dispatchEvent(new win.Event('submit', { bubbles: true, cancelable: true }));
+  await until(() => !doc.querySelector('.mhf-search-form button').disabled);
+  doc.querySelector('.mhf-search-form button').click();
   await until(() => doc.querySelector('#discovery-group'));
   assert.deepEqual([...doc.querySelectorAll('#discovery-group option')].map(x => x.value).sort(), Object.keys(SEARCH_TERMS).sort());
 });
@@ -46,7 +46,7 @@ test('search preview changes group, opens selection and supports Spanish and emp
   [...doc.querySelectorAll('.preview-tabs button')].find(x => x.textContent === 'Topic search').click();
   await until(() => doc.querySelector('#discovery-group'));
   select(win, '#discovery-group', 'mental-health');
-  doc.querySelector('.mhf-search-form').dispatchEvent(new win.Event('submit', { bubbles: true, cancelable: true }));
+  doc.querySelector('.mhf-search-form button').click();
   await until(() => doc.querySelector('.mhf-results-heading h3')?.textContent === 'Mental health');
   doc.querySelector('.mhf-row').click();
   await until(() => doc.querySelector('.mhf-card h2')?.textContent === 'Sample topic A');

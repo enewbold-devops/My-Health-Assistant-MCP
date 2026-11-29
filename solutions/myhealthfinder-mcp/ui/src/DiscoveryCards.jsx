@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Button, Card, TopicArrowIcon } from './components.jsx';
 
 /** User-facing labels for the server's fixed public navigation groups. */
@@ -19,6 +19,10 @@ export function CategoryCard({ data, onMore, onExplore, busy = false }) {
   const es = data.language === 'es';
   const [exploring, setExploring] = useState(false);
   const [group, setGroup] = useState('');
+  const picker = useRef(null);
+  useEffect(() => {
+    if (exploring) picker.current?.focus();
+  }, [exploring]);
   return <Card label={es ? 'Categorías de salud' : 'Health categories'}>
     <div className="mhf-eyebrow">{es ? 'Información confiable' : 'Trusted health information'}</div>
     <h2>{es ? 'Explore categorías de salud' : 'Explore health categories'}</h2>
@@ -28,10 +32,10 @@ export function CategoryCard({ data, onMore, onExplore, busy = false }) {
       : <p>{es ? 'No hay categorías en esta página.' : 'No categories are available on this page.'}</p>}
     <p className="mhf-discovery-note">{es ? 'La búsqueda por categoría aún no está disponible. Puede explorar grupos de temas por separado.' : 'Category-based topic search is not available yet. You can explore topic groups separately.'}</p>
     <div className="mhf-actions">{data.nextOffset !== null && onMore && <Button variant="secondary" disabled={busy} onClick={onMore}>{es ? 'Ver más categorías' : 'See more categories'}</Button>}{onExplore && !exploring && <Button disabled={busy} onClick={() => setExploring(true)}>{es ? 'Explorar grupos de temas' : 'Explore topic groups'}</Button>}</div>
-    {onExplore && exploring && <form className="mhf-search-form" onSubmit={event => { event.preventDefault(); if (group) onExplore(group); }}>
+    {onExplore && exploring && <div className="mhf-search-form">
       <label htmlFor="category-group">{es ? 'Elija un grupo de temas' : 'Choose a topic group'}</label>
-      <div className="mhf-search-controls"><select id="category-group" value={group} disabled={busy} onChange={event => setGroup(event.target.value)}><option value="">{es ? 'Seleccione un grupo' : 'Select a group'}</option>{GROUPS.map(([value, en, spanish]) => <option key={value} value={value}>{es ? spanish : en}</option>)}</select><Button type="submit" disabled={busy || !group}>{es ? 'Mostrar temas' : 'Show topics'}</Button></div>
-    </form>}
+      <div className="mhf-search-controls"><select ref={picker} id="category-group" value={group} disabled={busy} onChange={event => setGroup(event.target.value)}><option value="">{es ? 'Seleccione un grupo' : 'Select a group'}</option>{GROUPS.map(([value, en, spanish]) => <option key={value} value={value}>{es ? spanish : en}</option>)}</select><Button disabled={busy || !group} onClick={() => onExplore(group)}>{es ? 'Mostrar temas' : 'Show topics'}</Button></div>
+    </div>}
   </Card>;
 }
 
@@ -43,10 +47,10 @@ export function SearchCard({ data, selectedTerm, onTermChange, onSearch, onSelec
     <div className="mhf-eyebrow">{es ? 'Información confiable' : 'Trusted health information'}</div>
     <h2>{es ? 'Encuentre temas de salud' : 'Find health topics'}</h2>
     <p className="mhf-intro">{es ? 'Elija un grupo para explorar temas de MyHealthfinder.' : 'Choose a group to explore MyHealthfinder topics.'}</p>
-    <form className="mhf-search-form" onSubmit={event => { event.preventDefault(); if (onSearch) onSearch(selectedTerm); }}>
+    {onSearch && <div className="mhf-search-form">
       <label htmlFor="discovery-group">{es ? 'Grupo de temas' : 'Topic group'}</label>
-      <div className="mhf-search-controls"><select id="discovery-group" value={selectedTerm} disabled={busy || !onTermChange} onChange={event => onTermChange?.(event.target.value)}>{GROUPS.map(([value, en, spanish]) => <option key={value} value={value}>{es ? spanish : en}</option>)}</select><Button type="submit" disabled={busy || !onSearch}>{es ? 'Mostrar temas' : 'Show topics'}</Button></div>
-    </form>
+      <div className="mhf-search-controls"><select id="discovery-group" value={selectedTerm} disabled={busy || !onTermChange} onChange={event => onTermChange?.(event.target.value)}>{GROUPS.map(([value, en, spanish]) => <option key={value} value={value}>{es ? spanish : en}</option>)}</select><Button disabled={busy} onClick={() => onSearch(selectedTerm)}>{es ? 'Mostrar temas' : 'Show topics'}</Button></div>
+    </div>}
     <div className="mhf-results-heading"><h3>{label}</h3><span role="status">{es ? `${data.total} ${data.total === 1 ? 'resultado' : 'resultados'}` : `${data.total} ${data.total === 1 ? 'result' : 'results'}`}</span></div>
     {data.topics.length ? <ul className="mhf-list">{data.topics.map(topic => <li key={topic.topicId}>{onSelect ? <button type="button" className="mhf-row" disabled={busy} onClick={() => onSelect(topic)}><span>{topic.title}</span><TopicArrowIcon /></button> : <span className="mhf-row">{topic.title}</span>}</li>)}</ul> : <p>{es ? 'No se encontraron temas en este grupo. Pruebe otro grupo.' : 'No topics were found in this group. Try another group.'}</p>}
     <p className="mhf-discovery-note">{es ? 'Estos grupos son una guía de navegación y pueden estar incompletos.' : 'These groups are navigation guidance and may be incomplete.'}</p>

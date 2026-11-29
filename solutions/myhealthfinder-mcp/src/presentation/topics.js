@@ -3,7 +3,7 @@ import { parseFragment } from "parse5";
 const origin = "https://odphp.health.gov";
 const source = origin + "/myhealthfinder";
 const attribution = "[![MyHealthfinder](" + origin + "/themes/custom/healthfinder/images/MyHF.svg)](" + source + ")";
-const resourceUri = "ui://myhealthfinder/topics-v2.html";
+const resourceUri = "ui://myhealthfinder/topics-v3.html";
 const mimeType = "text/html;profile=mcp-app";
 
 export const topicToolMeta = { ui: { resourceUri } };
@@ -12,7 +12,7 @@ export const topicToolMeta = { ui: { resourceUri } };
 export function registerTopicView(server, html) {
   const metadata = {
     ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [origin] } },
-    "openai/widgetDescription": "Bilingual category and topic navigation and dated MyHealthfinder articles."
+    "openai/widgetDescription": "Branded cards for bilingual MyHealthfinder category browsing, topic lists, topic group search, and dated articles."
   };
   server.registerResource("health-topic-view", resourceUri, { mimeType, _meta: metadata }, () => ({
     contents: [{ uri: resourceUri, mimeType, text: html, _meta: metadata }]
@@ -71,7 +71,7 @@ export function presentList(data) {
   return { structuredContent: data, content: [{ type: "text", text: parts.filter(Boolean).join("\n\n") }] };
 }
 
-/** Keep article text in component-only metadata. Expose the official link and date in the transcript. */
+/** Keep article body in component-only metadata. Expose the title, official link and date in the transcript. */
 export function presentTopic(data) {
   const { sections, ...metadata } = data;
   const spanish = data.language === "es";
@@ -81,6 +81,7 @@ export function presentTopic(data) {
     return { structuredContent: metadata, content: [{ type: "text", text }] };
   }
   const date = data.lastUpdated.slice(0, 10);
+  const title = data.title.replace(/[\r\n\u2028\u2029]/g, " ").replace(/[\\`*_{}\[\]()#+.!|<>~-]/g, "\\$&");
   const text = spanish
     ? `[Artículo original](<${data.sourceUrl}>) · Actualizado el ${date}.`
     : `[Original article](<${data.sourceUrl}>) · Updated ${date}.`;
@@ -90,7 +91,7 @@ export function presentTopic(data) {
   }));
   return {
     structuredContent: metadata,
-    content: [{ type: "text", text: text + "\n\n" + attribution }],
+    content: [{ type: "text", text: [title, text, attribution].join("\n\n") }],
     _meta: { article }
   };
 }

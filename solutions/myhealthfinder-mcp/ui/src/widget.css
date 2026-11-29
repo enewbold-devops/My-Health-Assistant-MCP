@@ -1,8 +1,13 @@
-:root { color-scheme: light; font: 16px/1.55 system-ui, sans-serif; background: white; color: #34343d; }
-body { margin: 0; padding: 12px; background: white; }
+:root { color-scheme: light; font: 16px/1.55 system-ui, sans-serif; color: #34343d; }
+:root[data-theme="dark"] { color-scheme: dark; color: #ebebeb; }
+body {
+  margin: 0;
+  padding: max(8px, var(--mhf-inset-top, 0px)) max(8px, var(--mhf-inset-right, 0px))
+    max(8px, var(--mhf-inset-bottom, 0px)) max(8px, var(--mhf-inset-left, 0px));
+}
 main { max-width: 640px; margin: auto; }
 .mhf-card article { margin-top: 20px; overflow-wrap: anywhere; }
-.mhf-card article h2 { margin-top: 1em; }
+.mhf-card article h3 { color: var(--mhf-text); font-size: 1rem; margin-top: 1em; }
 .mhf-card article a:link, .mhf-card article a:visited { color: #2b388f; }
 .mhf-card table { display: block; max-width: 100%; overflow-x: auto; }
 
@@ -21,4 +26,7 @@ main { max-width: 640px; margin: auto; }
 .mhf-results-heading + .mhf-list { margin-top: 0; border-top: 0; }
 .mhf-card :is(button, select):disabled { opacity: .6; cursor: not-allowed; }
 .mhf-card select:focus-visible { outline: 3px solid #2f6ae1; outline-offset: 3px; }
-@media (max-width: 360px) { .mhf-card { padding: 16px; } .mhf-search-controls > * { width: 100%; } }
+@media (max-width: 380px) {
+  .mhf-card { padding: 16px; }
+  .mhf-search-controls > *, .mhf-actions > button { width: 100%; }
+}

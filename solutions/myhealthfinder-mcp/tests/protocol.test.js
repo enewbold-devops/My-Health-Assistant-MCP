@@ -51,7 +51,7 @@ test('a legacy client initializes, discovers the four read-only tools and reads 
     assert.equal(tool.annotations.readOnlyHint, true);
     assert.equal(tool.inputSchema.additionalProperties, false);
     assert.equal(tool.outputSchema.type, 'object');
-    assert.equal(tool._meta.ui.resourceUri, 'ui://myhealthfinder/topics-v2.html');
+    assert.equal(tool._meta.ui.resourceUri, 'ui://myhealthfinder/topics-v3.html');
   }
   const uri = tools.find(tool => tool.name === 'get_health_topic')._meta.ui.resourceUri;
   const { contents } = await client.readResource({ uri });

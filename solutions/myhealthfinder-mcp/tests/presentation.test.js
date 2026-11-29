@@ -9,7 +9,7 @@ const detail = {
   lastUpdated: "2026-06-11T12:00:00.000Z"
 };
 
-test("both tools use a registered self-contained MCP Apps resource", () => {
+test("the branded cards share a registered self-contained MCP Apps resource", () => {
   let registration;
   registerTopicView({ registerResource(...args) { registration = args; } }, readFileSync(new URL("../ui/topics.html", import.meta.url), "utf8"));
   const [, uri, descriptor, read] = registration;
@@ -44,6 +44,7 @@ test("article content is only sent to the component as inert formatted text", ()
       { tag: "a", children: ["Next"], href: "https://odphp.health.gov/myhealthfinder/another" }] }]
   });
   assert.doesNotMatch(result.content[0].text, /together/);
+  assert.match(result.content[0].text, /^Official title\n\n/);
   assert.match(result.content[0].text, /2026-06-11/);
   assert.ok(result.content[0].text.includes(detail.sourceUrl));
   assert.match(result.content[0].text, /MyHF\.svg/);
