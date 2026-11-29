@@ -1,5 +1,10 @@
 import registry from "../../data/myhealthfinder-topic-skill-registry.json" with { type: "json" };
-import { MAX_TOPICS, TOPIC_ID, validate, validateInput } from "../contracts/validation.js";
+import {
+  MAX_TOPICS,
+  TOPIC_ID,
+  validate,
+  validateInput,
+} from "../contracts/validation.js";
 import { SEARCH_TERMS, topicIdsForTerm } from "../navigation/searchTerms.js";
 
 const pagingKeys = ["language", "offset", "limit"];
@@ -14,8 +19,12 @@ for (const topic of registry.topics) {
 
 function pagingInput({ offset = 0, limit = 20 }) {
   validate(
-    Number.isSafeInteger(offset) && offset >= 0 && offset <= MAX_TOPICS &&
-    Number.isSafeInteger(limit) && limit >= 1 && limit <= 50,
+    Number.isSafeInteger(offset) &&
+      offset >= 0 &&
+      offset <= MAX_TOPICS &&
+      Number.isSafeInteger(limit) &&
+      limit >= 1 &&
+      limit <= 50,
     "INVALID_INPUT",
   );
   return { offset, limit };
@@ -24,13 +33,20 @@ function pagingInput({ offset = 0, limit = 20 }) {
 function page(rows, { offset, limit }) {
   const items = rows.slice(offset, offset + limit);
   const end = offset + items.length;
-  return { items, total: rows.length, nextOffset: end < rows.length ? end : null };
+  return {
+    items,
+    total: rows.length,
+    nextOffset: end < rows.length ? end : null,
+  };
 }
 
 function topicInput(input) {
   const language = validateInput(input, ["language", "topicId"]);
   const { topicId } = input;
-  validate(typeof topicId === "string" && TOPIC_ID.test(topicId), "INVALID_INPUT");
+  validate(
+    typeof topicId === "string" && TOPIC_ID.test(topicId),
+    "INVALID_INPUT",
+  );
   return { language, topicId };
 }
 
@@ -43,8 +59,11 @@ export class TopicService {
    *   'listItems' | 'getTopic' | 'getRelatedTopics'>} adapter Publisher operations.
    */
   constructor(adapter) {
-    if (typeof adapter?.listItems !== "function" || typeof adapter?.getTopic !== "function" ||
-        typeof adapter?.getRelatedTopics !== "function")
+    if (
+      typeof adapter?.listItems !== "function" ||
+      typeof adapter?.getTopic !== "function" ||
+      typeof adapter?.getRelatedTopics !== "function"
+    )
       throw new TypeError("Expected a publisher adapter.");
     this.#adapter = adapter;
   }
@@ -68,7 +87,10 @@ export class TopicService {
     const paging = pagingInput(input);
     const rows = await this.#adapter.listItems(language, "category");
     const { items, total, nextOffset } = page(rows, paging);
-    const categories = items.map(({ id: categoryId, title }) => ({ categoryId, title }));
+    const categories = items.map(({ id: categoryId, title }) => ({
+      categoryId,
+      title,
+    }));
     return { language, categories, total, nextOffset };
   }
 
@@ -76,10 +98,15 @@ export class TopicService {
   async search(input = {}) {
     const language = validateInput(input, [...pagingKeys, "term"]);
     const { term } = input;
-    validate(typeof term === "string" && Object.hasOwn(SEARCH_TERMS, term), "INVALID_INPUT");
+    validate(
+      typeof term === "string" && Object.hasOwn(SEARCH_TERMS, term),
+      "INVALID_INPUT",
+    );
     const paging = pagingInput(input);
     const ids = topicIdsForTerm(term, language);
-    const rows = (await this.#adapter.listItems(language, "topic")).filter(({ id }) => ids.has(id));
+    const rows = (await this.#adapter.listItems(language, "topic")).filter(
+      ({ id }) => ids.has(id),
+    );
     const { items, total, nextOffset } = page(rows, paging);
     const topics = items.map(({ id: topicId, title }) => ({ topicId, title }));
     return { language, term, topics, total, nextOffset };
@@ -97,7 +124,8 @@ export class TopicService {
   async getRelated(input = {}) {
     const { language, topicId } = topicInput(input);
     const topics = await this.#adapter.getRelatedTopics(language, topicId);
-    if (topics === null) return { language, topicId, status: "not_found", topics: [] };
+    if (topics === null)
+      return { language, topicId, status: "not_found", topics: [] };
     return { language, topicId, status: "found", topics };
   }
 }
