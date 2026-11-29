@@ -1,5 +1,4 @@
 import { createServer } from "node:http";
-import { readFileSync } from "node:fs";
 import { toNodeHandler } from "@modelcontextprotocol/node";
 import { createMcpHandler } from "@modelcontextprotocol/server";
 import { TopicService } from "../../services/TopicService.js";
@@ -33,9 +32,10 @@ function allowedRequest(request) {
   );
 }
 
-/** Build the local Node HTTP listener. Inject fetch for repeatable offline protocol tests. */
+/** Compose the Node listener with the publisher adapter and topic orchestration service. */
 export function createTopicHttpServer({ fetchImpl = globalThis.fetch } = {}) {
-  const service = new TopicService(new MyHealthfinderAdapter(fetchImpl));
+  const publisher = new MyHealthfinderAdapter(fetchImpl);
+  const service = new TopicService(publisher);
   const handler = createMcpHandler(() => createTopicServer(service), {
     legacy: "stateless",
     maxRequestBodySize: bodyBytes,

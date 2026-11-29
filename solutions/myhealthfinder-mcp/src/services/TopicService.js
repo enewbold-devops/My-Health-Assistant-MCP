@@ -54,16 +54,16 @@ function rowsFor(result, group, field) {
 /** Orchestrate independent public topic lookups against an injected publisher adapter. */
 export class TopicService {
   #adapter;
-  /** @param {{request: Function}} adapter Fixed-operation publisher adapter. */
+  /** @param {Pick<import('../adapters/myhealthfinder/MyHealthfinderAdapter.js').MyHealthfinderAdapter, 'listItems' | 'getTopic'>} adapter Publisher operations. */
   constructor(adapter) {
-    if (typeof adapter?.request !== "function")
+    if (typeof adapter?.listItems !== "function" || typeof adapter?.getTopic !== "function")
       throw new TypeError("Expected a publisher adapter.");
     this.#adapter = adapter;
   }
 
   /** Read and validate the entire current localized catalog before applying local paging. */
   async #catalog(language, type) {
-    const result = await this.#adapter.request("itemlist", language, { type });
+    const result = await this.#adapter.listItems(language, type);
     const rows = rowsFor(result, "Items", "Item");
     const ids = new Set();
     const expectedType = type === "topic" ? "Topic" : "Category";
@@ -173,7 +173,7 @@ export class TopicService {
     };
   }
 
-  /** Fetch one localized article. The presentation adapter must sanitize section HTML for component use only. */
+  /** Fetch and validate one localized article. Section HTML is internal publisher data. */
   async get(input = {}) {
     const language = validateInput(input, ["language", "topicId"]);
     const { topicId } = input;
@@ -181,9 +181,7 @@ export class TopicService {
       typeof topicId === "string" && TOPIC_ID.test(topicId),
       "INVALID_INPUT",
     );
-    const result = await this.#adapter.request("topicsearch", language, {
-      topicId,
-    });
+    const result = await this.#adapter.getTopic(language, topicId);
     const rows = rowsFor(result, "Resources", "Resource");
     if (!rows.length) return { language, topicId, status: "not_found" };
     const [row] = rows;

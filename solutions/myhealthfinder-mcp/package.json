@@ -9,7 +9,9 @@
   },
   "main": "index.js",
   "scripts": {
-    "start": "node index.js"
+    "start": "node index.js",
+    "test": "node --test",
+    "test:live": "node --test tests/live.js"
   },
   "author": "AI Engine (developer@e-newbold.com)",
   "license": "ISC",

@@ -47,14 +47,21 @@ export class MyHealthfinderAdapter {
     this.#fetch = fetchImpl;
   }
 
-  async request(operation, language, parameters) {
-    validate(parameters !== null && typeof parameters === 'object' &&
-      [Object.prototype, null].includes(Object.getPrototypeOf(parameters)), 'INVALID_INPUT');
-    validate((operation === 'itemlist' && Object.keys(parameters).length === 1 && ['topic', 'category'].includes(parameters.type)) ||
-      (operation === 'topicsearch' && Object.keys(parameters).length === 1 &&
-       typeof parameters.topicId === 'string' && TOPIC_ID.test(parameters.topicId)), 'INVALID_INPUT');
-    validate(language === 'en' || language === 'es', 'INVALID_INPUT');
-    const url = new URL('/myhealthfinder/api/v4/' + operation + '.json', ORIGIN);
+  /** Read the publisher's localized topic or category inventory. */
+  async listItems(language, type) {
+    validate(type === 'topic' || type === 'category', 'INVALID_INPUT');
+    return this.#request('itemlist.json', language, { type });
+  }
+
+  /** Read the publisher's localized result for one official topic ID. */
+  async getTopic(language, topicId) {
+    validate(typeof topicId === 'string' && TOPIC_ID.test(topicId), 'INVALID_INPUT');
+    return this.#request('topicsearch.json', language, { topicId });
+  }
+
+  async #request(operationFile, language, parameters) {
+    validate(typeof language === 'string' && Object.hasOwn(LANGUAGE_NAMES, language), 'INVALID_INPUT');
+    const url = new URL('/myhealthfinder/api/v4/' + operationFile, ORIGIN);
     url.search = new URLSearchParams({ ...parameters, lang: language }).toString();
     const signal = AbortSignal.timeout(TIMEOUT_MS);
     let response;

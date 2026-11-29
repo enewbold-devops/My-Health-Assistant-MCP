@@ -30,9 +30,7 @@ const publicErrors = new Map([
 ]);
 
 /**
- * Execute a service operation and return a native MCP tool result.
- *
- * No presentation, HTML, widgets or UI-specific metadata.
+ * Format a public service result or a stable MCP tool error.
  *
  * @param {Function} operation Service operation to execute.
  * @returns {Promise<Object>} MCP tool result.
@@ -95,12 +93,15 @@ export function registerTopicTools(server, service) {
     {
       title: "Get a health topic",
       description:
-        "Retrieve one official MyHealthfinder topic by ID in the requested language, including available article content, publisher attribution, source link and last update. An unavailable topic returns not_found for that language.",
+        "Retrieve the title, official article link and publisher update date for a MyHealthfinder topic by ID in the requested language. An unavailable topic returns not_found for that language.",
       inputSchema: topicInput,
       outputSchema: topicOutput,
       annotations,
     },
-    (input) => runTool(() => service.get(input)),
+    (input) => runTool(async () => {
+      const { sections, ...topic } = await service.get(input);
+      return topic;
+    }),
   );
 
   server.registerTool(
