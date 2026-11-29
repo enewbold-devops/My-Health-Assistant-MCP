@@ -9,19 +9,15 @@
   },
   "main": "index.js",
   "scripts": {
-    "start": "node index.js",
-    "test": "node --test",
-    "build": "node scripts/build-ui.js"
+    "start": "node index.js"
   },
-  "author": "",
+  "author": "AI Engine (developer@e-newbold.com)",
   "license": "ISC",
   "dependencies": {
     "@modelcontextprotocol/express": "^2.0.2",
     "@modelcontextprotocol/ext-apps": "2.0.4",
     "@modelcontextprotocol/node": "2.1.2",
     "@modelcontextprotocol/server": "2.4.0",
-    "esbuild": "^0.28.2",
-    "parse5": "8.1.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zod": "4.6.7"

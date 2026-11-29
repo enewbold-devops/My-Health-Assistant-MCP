@@ -7,20 +7,20 @@ import {
   searchOutput,
   categoryOutput,
 } from "../contracts/topicSchemas.js";
-import {
-  presentList,
-  presentTopic,
-  presentSearch,
-  presentCategories,
-  topicToolMeta,
-} from "../presentation/topics.js";
 
+/**
+ * MCP annotations for public, read-only operations.
+ */
 const annotations = {
   readOnlyHint: true,
   destructiveHint: false,
   idempotentHint: true,
   openWorldHint: true,
 };
+
+/**
+ * Approved public-facing error messages.
+ */
 const publicErrors = new Map([
   ["INVALID_INPUT", "Check the topic ID, language and paging arguments."],
   ["UPSTREAM_TIMEOUT", "MyHealthfinder did not respond in time."],
@@ -29,12 +29,30 @@ const publicErrors = new Map([
   ["INVALID_UPSTREAM", "The publisher returned an unverifiable response."],
 ]);
 
-/** Keep transport failures and upstream diagnostics out of tool results. */
+/**
+ * Execute a service operation and return a native MCP tool result.
+ *
+ * No presentation, HTML, widgets or UI-specific metadata.
+ *
+ * @param {Function} operation Service operation to execute.
+ * @returns {Promise<Object>} MCP tool result.
+ */
 async function runTool(operation) {
   try {
-    return await operation();
+    const result = await operation();
+
+    return {
+      structuredContent: result,
+      content: [
+        {
+          type: "text",
+          text: JSON.stringify(result),
+        },
+      ],
+    };
   } catch (error) {
     const code = publicErrors.has(error?.code) ? error.code : "INTERNAL_ERROR";
+
     return {
       isError: true,
       content: [
@@ -45,25 +63,31 @@ async function runTool(operation) {
             "The topic service could not complete this request.",
         },
       ],
-      _meta: { errorCode: code },
+      _meta: {
+        errorCode: code,
+      },
     };
   }
 }
 
-/** Register the established read-only topic tools. */
+/**
+ * Register public MyHealthfinder topic tools.
+ *
+ * @param {Object} server MCP server instance.
+ * @param {Object} service Injected topic service.
+ */
 export function registerTopicTools(server, service) {
   server.registerTool(
     "list_health_topics",
     {
       title: "List health topics",
       description:
-        "Browse a page of official MyHealthfinder topic IDs and titles in English or Spanish. Start at offset 0. Use nextOffset for the next page, and pass the chosen ID and language to get_health_topic.",
+        "Browse a page of official MyHealthfinder topic IDs and titles in English or Spanish. Start at offset 0. Use nextOffset for pagination and pass the selected topic ID and language to get_health_topic.",
       inputSchema: listInput,
       outputSchema: listOutput,
       annotations,
-      _meta: topicToolMeta,
     },
-    (input) => runTool(async () => presentList(await service.list(input))),
+    (input) => runTool(() => service.list(input)),
   );
 
   server.registerTool(
@@ -71,14 +95,14 @@ export function registerTopicTools(server, service) {
     {
       title: "Get a health topic",
       description:
-        "Open one official MyHealthfinder topic by ID in the requested language. Use the source link or view for the article, publisher attribution, and last update. An unavailable topic returns not_found for that language.",
+        "Retrieve one official MyHealthfinder topic by ID in the requested language, including available article content, publisher attribution, source link and last update. An unavailable topic returns not_found for that language.",
       inputSchema: topicInput,
       outputSchema: topicOutput,
       annotations,
-      _meta: topicToolMeta,
     },
-    (input) => runTool(async () => presentTopic(await service.get(input))),
+    (input) => runTool(() => service.get(input)),
   );
+
   server.registerTool(
     "list_health_categories",
     {
@@ -88,24 +112,20 @@ export function registerTopicTools(server, service) {
       inputSchema: listInput,
       outputSchema: categoryOutput,
       annotations,
-      _meta: topicToolMeta,
     },
-    (input) =>
-      runTool(async () =>
-        presentCategories(await service.listCategories(input)),
-      ),
+    (input) => runTool(() => service.listCategories(input)),
   );
+
   server.registerTool(
     "search_health_topics",
     {
       title: "Find topics by public navigation group",
       description:
-        "Find current official topic titles using one of the supported public navigation groups. Matching uses locally curated classifications and can be incomplete; it is not publisher category or full-text search. Select a result and pass its topicId and language to get_health_topic. Never provide personal information.",
+        "Find current official topic titles using supported public navigation groups. Matching uses locally curated classifications and can be incomplete. It is not publisher category or full-text search. Pass the selected topicId and language to get_health_topic. Never provide personal information.",
       inputSchema: searchInput,
       outputSchema: searchOutput,
       annotations,
-      _meta: topicToolMeta,
     },
-    (input) => runTool(async () => presentSearch(await service.search(input))),
+    (input) => runTool(() => service.search(input)),
   );
 }

@@ -1,9 +1,8 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { registerTopicTools } from "../tools/topicTools.js";
-//import { registerTopicView } from '../presentation/topics.js';
 
 /** Create a fresh MCP instance for each exchange. Only the public topic service is shared. */
-export function createTopicServer(service, html) {
+export function createTopicServer(service) {
   const server = new McpServer(
     { name: "myhealthfinder", title: "MyHealthfinder", version: "1.0.0" },
     {
@@ -17,6 +16,5 @@ export function createTopicServer(service, html) {
     },
   );
   registerTopicTools(server, service);
-  //registerTopicView(server, html);
   return server;
 }
