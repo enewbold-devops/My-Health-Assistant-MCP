@@ -1,0 +1,1239 @@
+{
+  "registryVersion": "1.0.0",
+  "profile": "tier-1",
+  "status": "approved",
+  "sources": [
+    {
+      "id": "odphp",
+      "publisher": "HHS Office of Disease Prevention and Health Promotion",
+      "origin": "https://odphp.health.gov",
+      "documentation": "https://odphp.health.gov/modules/custom/myhf_api/src/yaml/hfapiv4.yaml",
+      "apiVersion": "4.0.1",
+      "evidenceDate": "2026-11-29",
+      "rights": "Publisher terms require linked logo attribution, update date for details and content integrity. Review is open for generated or republished article content.",
+      "access": "Public HTTPS, with approved egress from the MCP host required.",
+      "evidenceStatus": "PASS"
+    }
+  ],
+  "operations": [
+    {
+      "id": "topic_inventory",
+      "sourceId": "odphp",
+      "method": "GET",
+      "path": "/myhealthfinder/api/v4/itemlist.json",
+      "semantics": "read-only",
+      "approved": true,
+      "parameters": [
+        {
+          "name": "lang",
+          "location": "query",
+          "required": true,
+          "schema": {
+            "enum": [
+              "en",
+              "es"
+            ]
+          }
+        },
+        {
+          "name": "type",
+          "location": "query",
+          "required": true,
+          "schema": {
+            "const": "topic"
+          }
+        }
+      ],
+      "responseSchema": {
+        "type": "object",
+        "required": [
+          "Result"
+        ],
+        "properties": {
+          "Result": {
+            "type": "object",
+            "required": [
+              "Error",
+              "Total",
+              "Language"
+            ],
+            "properties": {
+              "Error": {
+                "enum": [
+                  "False",
+                  false
+                ]
+              },
+              "Total": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              "Language": {
+                "enum": [
+                  "English",
+                  "Spanish"
+                ]
+              },
+              "Items": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "Item"
+                    ],
+                    "properties": {
+                      "Item": {
+                        "type": "array",
+                        "maxItems": 10000,
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "Type",
+                            "Id",
+                            "Title"
+                          ],
+                          "properties": {
+                            "Type": {
+                              "const": "Topic"
+                            },
+                            "Id": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]{0,9}$"
+                            },
+                            "Title": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "pagination": "MCP applies bounded local offset paging to a freshly fetched filtered inventory.",
+      "quota": "One outbound call per tool invocation and no retry. Node development listener caps 16 concurrent and 120 per minute per process.",
+      "timeoutMs": 8000,
+      "maxResponseBytes": 524288,
+      "maxPages": 1,
+      "errors": [
+        "UPSTREAM_TIMEOUT",
+        "RATE_LIMITED",
+        "UPSTREAM_FAILURE",
+        "INVALID_UPSTREAM"
+      ],
+      "dataScope": "Public localized topic and category navigation only."
+    },
+    {
+      "id": "category_inventory",
+      "sourceId": "odphp",
+      "method": "GET",
+      "path": "/myhealthfinder/api/v4/itemlist.json",
+      "semantics": "read-only",
+      "approved": true,
+      "parameters": [
+        {
+          "name": "lang",
+          "location": "query",
+          "required": true,
+          "schema": {
+            "enum": [
+              "en",
+              "es"
+            ]
+          }
+        },
+        {
+          "name": "type",
+          "location": "query",
+          "required": true,
+          "schema": {
+            "const": "category"
+          }
+        }
+      ],
+      "responseSchema": {
+        "type": "object",
+        "required": [
+          "Result"
+        ],
+        "properties": {
+          "Result": {
+            "type": "object",
+            "required": [
+              "Error",
+              "Total",
+              "Language"
+            ],
+            "properties": {
+              "Error": {
+                "enum": [
+                  "False",
+                  false
+                ]
+              },
+              "Total": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              "Language": {
+                "enum": [
+                  "English",
+                  "Spanish"
+                ]
+              },
+              "Items": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "Item"
+                    ],
+                    "properties": {
+                      "Item": {
+                        "type": "array",
+                        "maxItems": 10000,
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "Type",
+                            "Id",
+                            "Title"
+                          ],
+                          "properties": {
+                            "Type": {
+                              "const": "Category"
+                            },
+                            "Id": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]{0,9}$"
+                            },
+                            "Title": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "pagination": "MCP applies bounded local offset paging to a freshly fetched filtered inventory.",
+      "quota": "One outbound call per tool invocation and no retry. Node development listener caps 16 concurrent and 120 per minute per process.",
+      "timeoutMs": 8000,
+      "maxResponseBytes": 524288,
+      "maxPages": 1,
+      "errors": [
+        "UPSTREAM_TIMEOUT",
+        "RATE_LIMITED",
+        "UPSTREAM_FAILURE",
+        "INVALID_UPSTREAM"
+      ],
+      "dataScope": "Public localized topic and category navigation only."
+    },
+    {
+      "id": "topic_detail",
+      "sourceId": "odphp",
+      "method": "GET",
+      "path": "/myhealthfinder/api/v4/topicsearch.json",
+      "semantics": "read-only",
+      "approved": true,
+      "parameters": [
+        {
+          "name": "lang",
+          "location": "query",
+          "required": true,
+          "schema": {
+            "enum": [
+              "en",
+              "es"
+            ]
+          }
+        },
+        {
+          "name": "topicId",
+          "location": "query",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,9}$"
+          }
+        }
+      ],
+      "responseSchema": {
+        "type": "object",
+        "required": [
+          "Result"
+        ],
+        "properties": {
+          "Result": {
+            "type": "object",
+            "required": [
+              "Error",
+              "Total",
+              "Language"
+            ],
+            "properties": {
+              "Error": {
+                "enum": [
+                  "False",
+                  false
+                ]
+              },
+              "Total": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              "Language": {
+                "enum": [
+                  "English",
+                  "Spanish"
+                ]
+              },
+              "Resources": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "Resource"
+                    ],
+                    "properties": {
+                      "Resource": {
+                        "type": "array",
+                        "maxItems": 1,
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "Type",
+                            "Id",
+                            "Title",
+                            "AccessibleVersion",
+                            "LastUpdate",
+                            "Sections"
+                          ],
+                          "properties": {
+                            "Type": {
+                              "const": "Topic"
+                            },
+                            "Id": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]{0,9}$"
+                            },
+                            "Title": {
+                              "type": "string"
+                            },
+                            "AccessibleVersion": {
+                              "type": "string",
+                              "format": "uri"
+                            },
+                            "LastUpdate": {
+                              "type": "string",
+                              "pattern": "^[0-9]{1,10}$"
+                            },
+                            "Sections": {
+                              "type": "object",
+                              "required": [
+                                "section"
+                              ],
+                              "properties": {
+                                "section": {
+                                  "type": "array",
+                                  "maxItems": 128,
+                                  "items": {
+                                    "type": "object",
+                                    "required": [
+                                      "Content"
+                                    ],
+                                    "properties": {
+                                      "Title": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ]
+                                      },
+                                      "Content": {
+                                        "type": "string"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "RelatedItems": {
+                              "anyOf": [
+                                {
+                                  "type": "null"
+                                },
+                                {
+                                  "type": "object",
+                                  "required": [
+                                    "RelatedItem"
+                                  ],
+                                  "properties": {
+                                    "RelatedItem": {
+                                      "type": "array",
+                                      "maxItems": 128,
+                                      "items": {
+                                        "type": "object",
+                                        "required": [
+                                          "Type"
+                                        ],
+                                        "properties": {
+                                          "Type": {
+                                            "type": "string",
+                                            "minLength": 1
+                                          }
+                                        },
+                                        "if": {
+                                          "properties": {
+                                            "Type": {
+                                              "const": "Topic"
+                                            }
+                                          }
+                                        },
+                                        "then": {
+                                          "required": [
+                                            "Id",
+                                            "Title",
+                                            "Url"
+                                          ],
+                                          "properties": {
+                                            "Id": {
+                                              "type": "string",
+                                              "pattern": "^[1-9][0-9]{0,9}$"
+                                            },
+                                            "Title": {
+                                              "type": "string",
+                                              "minLength": 1
+                                            },
+                                            "Url": {
+                                              "type": "string",
+                                              "format": "uri"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "pagination": "One verified matching record or a verified empty response.",
+      "quota": "One outbound call per tool invocation and no retry. Node development listener caps 16 concurrent and 120 per minute per process.",
+      "timeoutMs": 8000,
+      "maxResponseBytes": 524288,
+      "maxPages": 1,
+      "errors": [
+        "UPSTREAM_TIMEOUT",
+        "RATE_LIMITED",
+        "UPSTREAM_FAILURE",
+        "INVALID_UPSTREAM"
+      ],
+      "dataScope": "Public localized topic and category navigation only."
+    }
+  ],
+  "tools": [
+    {
+      "id": "list_health_topics",
+      "version": "1.0.0",
+      "description": "Browse the localized publisher topic inventory.",
+      "operationIds": [
+        "topic_inventory"
+      ],
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "language": {
+            "default": "en",
+            "type": "string",
+            "enum": [
+              "en",
+              "es"
+            ]
+          },
+          "offset": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "limit": {
+            "default": 20,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "es"
+            ]
+          },
+          "topics": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "topicId": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,9}$"
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "skillId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "topicId",
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "nextOffset": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "language",
+          "topics",
+          "total",
+          "nextOffset"
+        ],
+        "additionalProperties": false
+      },
+      "policy": "Fixed publisher origin and query allowlist. No redirects, user profiles, embedded URL fetching or HTML output.",
+      "provenance": "Live ODPHP titles and IDs. Optional skill ID comes from the application registry.",
+      "noResult": "Empty collection, with a null nextOffset when no more items are available.",
+      "errors": [
+        "INVALID_INPUT",
+        "UPSTREAM_TIMEOUT",
+        "RATE_LIMITED",
+        "UPSTREAM_FAILURE",
+        "INVALID_UPSTREAM",
+        "INTERNAL_ERROR"
+      ]
+    },
+    {
+      "id": "list_health_categories",
+      "version": "1.0.0",
+      "description": "Browse localized publisher category IDs and titles.",
+      "operationIds": [
+        "category_inventory"
+      ],
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "language": {
+            "default": "en",
+            "type": "string",
+            "enum": [
+              "en",
+              "es"
+            ]
+          },
+          "offset": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "limit": {
+            "default": 20,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "es"
+            ]
+          },
+          "categories": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "categoryId": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,9}$"
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "categoryId",
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "nextOffset": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "language",
+          "categories",
+          "total",
+          "nextOffset"
+        ],
+        "additionalProperties": false
+      },
+      "policy": "Fixed publisher origin and query allowlist. No redirects, user profiles, embedded URL fetching or HTML output.",
+      "provenance": "Live ODPHP category titles and IDs.",
+      "noResult": "Empty collection, with a null nextOffset when no more items are available.",
+      "errors": [
+        "INVALID_INPUT",
+        "UPSTREAM_TIMEOUT",
+        "RATE_LIMITED",
+        "UPSTREAM_FAILURE",
+        "INVALID_UPSTREAM",
+        "INTERNAL_ERROR"
+      ]
+    },
+    {
+      "id": "search_health_topics",
+      "version": "1.0.0",
+      "description": "Filter the localized inventory using one controlled topic group.",
+      "operationIds": [
+        "topic_inventory"
+      ],
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "language": {
+            "default": "en",
+            "type": "string",
+            "enum": [
+              "en",
+              "es"
+            ]
+          },
+          "term": {
+            "type": "string",
+            "enum": [
+              "preventive-care",
+              "disease-prevention",
+              "maternal-health",
+              "family-health",
+              "healthy-living",
+              "mental-health",
+              "healthy-aging",
+              "appointment-preparation",
+              "health-literacy"
+            ]
+          },
+          "offset": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "limit": {
+            "default": 20,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
+        "required": [
+          "term"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "es"
+            ]
+          },
+          "term": {
+            "type": "string",
+            "enum": [
+              "preventive-care",
+              "disease-prevention",
+              "maternal-health",
+              "family-health",
+              "healthy-living",
+              "mental-health",
+              "healthy-aging",
+              "appointment-preparation",
+              "health-literacy"
+            ]
+          },
+          "topics": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "topicId": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,9}$"
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "topicId",
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "nextOffset": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "language",
+          "term",
+          "topics",
+          "total",
+          "nextOffset"
+        ],
+        "additionalProperties": false
+      },
+      "policy": "Fixed publisher origin and query allowlist. No redirects, user profiles, embedded URL fetching or HTML output.",
+      "provenance": "Live ODPHP titles and IDs matched against application-authored classifications.",
+      "noResult": "Empty collection, with a null nextOffset when no more items are available.",
+      "errors": [
+        "INVALID_INPUT",
+        "UPSTREAM_TIMEOUT",
+        "RATE_LIMITED",
+        "UPSTREAM_FAILURE",
+        "INVALID_UPSTREAM",
+        "INTERNAL_ERROR"
+      ]
+    },
+    {
+      "id": "get_health_topic",
+      "version": "1.0.0",
+      "description": "Open one localized official topic by ID.",
+      "operationIds": [
+        "topic_detail"
+      ],
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "language": {
+            "default": "en",
+            "type": "string",
+            "enum": [
+              "en",
+              "es"
+            ]
+          },
+          "topicId": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,9}$",
+            "description": "Official topic ID from the catalog for the requested language."
+          }
+        },
+        "required": [
+          "topicId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "es"
+            ]
+          },
+          "topicId": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,9}$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "found",
+              "not_found"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sourceUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "lastUpdated": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "language",
+          "topicId",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "policy": "Fixed publisher origin and query allowlist. No redirects, user profiles, embedded URL fetching or HTML output.",
+      "provenance": "The found result carries the canonical ODPHP link and publisher update date.",
+      "noResult": "status is not_found for a verified localized absence.",
+      "errors": [
+        "INVALID_INPUT",
+        "UPSTREAM_TIMEOUT",
+        "RATE_LIMITED",
+        "UPSTREAM_FAILURE",
+        "INVALID_UPSTREAM",
+        "INTERNAL_ERROR"
+      ]
+    },
+    {
+      "id": "get_related_health_topics",
+      "version": "1.0.0",
+      "description": "List up to ten distinct publisher-related topic references for one localized official article.",
+      "operationIds": [
+        "topic_detail"
+      ],
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "language": {
+            "default": "en",
+            "type": "string",
+            "enum": [
+              "en",
+              "es"
+            ]
+          },
+          "topicId": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,9}$",
+            "description": "Official topic ID from the catalog for the requested language."
+          }
+        },
+        "required": [
+          "topicId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "es"
+            ]
+          },
+          "topicId": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,9}$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "found",
+              "not_found"
+            ]
+          },
+          "topics": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "topicId": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,9}$"
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "topicId",
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "language",
+          "topicId",
+          "status",
+          "topics"
+        ],
+        "additionalProperties": false
+      },
+      "policy": "Fixed publisher origin and query allowlist. No redirects, user profiles, embedded URL fetching or HTML output.",
+      "provenance": "Live ODPHP publisher related-topic titles and IDs. Same-locale publisher links are verified before projection.",
+      "noResult": "A verified missing source article returns not_found with no topics. A found article with no related entries returns found with an empty array.",
+      "errors": [
+        "INVALID_INPUT",
+        "UPSTREAM_TIMEOUT",
+        "RATE_LIMITED",
+        "UPSTREAM_FAILURE",
+        "INVALID_UPSTREAM",
+        "INTERNAL_ERROR"
+      ]
+    }
+  ],
+  "handoffs": [
+    {
+      "id": "catalog_to_detail",
+      "producer": {
+        "toolId": "list_health_topics",
+        "version": "1.0.0"
+      },
+      "consumer": {
+        "toolId": "get_health_topic",
+        "version": "1.0.0"
+      },
+      "mappings": [
+        {
+          "from": "/topics",
+          "to": "/topicId",
+          "required": true,
+          "cardinality": "many-to-one",
+          "transform": "selected_topic_id"
+        },
+        {
+          "from": "/language",
+          "to": "/language",
+          "required": true,
+          "cardinality": "one-to-one",
+          "transform": "identity"
+        }
+      ],
+      "preconditions": [
+        "Producer returned a validated result.",
+        "One result was selected explicitly."
+      ],
+      "policy": "Carry the selected string ID and language. The consumer revalidates both. No automatic locale fallback.",
+      "onMissing": "Stop the handoff and let the user refine or select another result.",
+      "onError": "Report the tool failure and stop the handoff.",
+      "invoker": "agent"
+    },
+    {
+      "id": "search_to_detail",
+      "producer": {
+        "toolId": "search_health_topics",
+        "version": "1.0.0"
+      },
+      "consumer": {
+        "toolId": "get_health_topic",
+        "version": "1.0.0"
+      },
+      "mappings": [
+        {
+          "from": "/topics",
+          "to": "/topicId",
+          "required": true,
+          "cardinality": "many-to-one",
+          "transform": "selected_topic_id"
+        },
+        {
+          "from": "/language",
+          "to": "/language",
+          "required": true,
+          "cardinality": "one-to-one",
+          "transform": "identity"
+        }
+      ],
+      "preconditions": [
+        "Producer returned a validated result.",
+        "One result was selected explicitly."
+      ],
+      "policy": "Carry the selected string ID and language. The consumer revalidates both. No automatic locale fallback.",
+      "onMissing": "Stop the handoff and let the user refine or select another result.",
+      "onError": "Report the tool failure and stop the handoff.",
+      "invoker": "agent"
+    },
+    {
+      "id": "related_to_detail",
+      "producer": {
+        "toolId": "get_related_health_topics",
+        "version": "1.0.0"
+      },
+      "consumer": {
+        "toolId": "get_health_topic",
+        "version": "1.0.0"
+      },
+      "mappings": [
+        {
+          "from": "/topics",
+          "to": "/topicId",
+          "required": true,
+          "cardinality": "many-to-one",
+          "transform": "selected_topic_id"
+        },
+        {
+          "from": "/language",
+          "to": "/language",
+          "required": true,
+          "cardinality": "one-to-one",
+          "transform": "identity"
+        }
+      ],
+      "preconditions": [
+        "The related lookup returned found and a nonempty topics array.",
+        "The user explicitly selected one related topic."
+      ],
+      "policy": "Carry the selected string ID and language. The consumer revalidates both. No automatic locale fallback.",
+      "onMissing": "Stop the handoff. Report an empty related list or ask the user to choose from the valid results.",
+      "onError": "Report the tool failure and stop the handoff.",
+      "invoker": "agent"
+    },
+    {
+      "id": "detail_to_related",
+      "producer": {
+        "toolId": "get_health_topic",
+        "version": "1.0.0"
+      },
+      "consumer": {
+        "toolId": "get_related_health_topics",
+        "version": "1.0.0"
+      },
+      "mappings": [
+        {
+          "from": "/topicId",
+          "to": "/topicId",
+          "required": true,
+          "cardinality": "one-to-one",
+          "transform": "identity"
+        },
+        {
+          "from": "/language",
+          "to": "/language",
+          "required": true,
+          "cardinality": "one-to-one",
+          "transform": "identity"
+        }
+      ],
+      "preconditions": [
+        "The source article result is found.",
+        "The user explicitly requested related topics for the source article."
+      ],
+      "policy": "Carry the selected string ID and language. The consumer revalidates both. No automatic locale fallback.",
+      "onMissing": "Ask for an official source topic ID or report its localized absence.",
+      "onError": "Report the tool failure and stop the handoff.",
+      "invoker": "agent"
+    }
+  ],
+  "intents": [
+    {
+      "id": "browse_and_open",
+      "description": "Browse one page and open one explicitly selected topic.",
+      "toolIds": [
+        "list_health_topics",
+        "get_health_topic"
+      ],
+      "maxSteps": 2,
+      "maxUpstreamCalls": 2
+    },
+    {
+      "id": "search_and_open",
+      "description": "Search one controlled group and open one explicitly selected topic.",
+      "toolIds": [
+        "search_health_topics",
+        "get_health_topic"
+      ],
+      "maxSteps": 2,
+      "maxUpstreamCalls": 2
+    },
+    {
+      "id": "browse_categories",
+      "description": "Browse one page of publisher categories.",
+      "toolIds": [
+        "list_health_categories"
+      ],
+      "maxSteps": 1,
+      "maxUpstreamCalls": 1
+    },
+    {
+      "id": "open_known_id",
+      "description": "Open an explicitly supplied official topic ID.",
+      "toolIds": [
+        "get_health_topic"
+      ],
+      "maxSteps": 1,
+      "maxUpstreamCalls": 1
+    },
+    {
+      "id": "browse_topics",
+      "description": "Browse one catalog page.",
+      "toolIds": [
+        "list_health_topics"
+      ],
+      "maxSteps": 1,
+      "maxUpstreamCalls": 1
+    },
+    {
+      "id": "search_group",
+      "description": "Find one page in a supported navigation group.",
+      "toolIds": [
+        "search_health_topics"
+      ],
+      "maxSteps": 1,
+      "maxUpstreamCalls": 1
+    },
+    {
+      "id": "list_related",
+      "description": "Find publisher-related topics for a known localized article.",
+      "toolIds": [
+        "get_related_health_topics"
+      ],
+      "maxSteps": 1,
+      "maxUpstreamCalls": 1
+    },
+    {
+      "id": "related_and_open",
+      "description": "List related topics and open one explicit selection.",
+      "toolIds": [
+        "get_related_health_topics",
+        "get_health_topic"
+      ],
+      "maxSteps": 2,
+      "maxUpstreamCalls": 2
+    },
+    {
+      "id": "open_and_list_related",
+      "description": "Open one article and list related topics when requested together.",
+      "toolIds": [
+        "get_health_topic",
+        "get_related_health_topics"
+      ],
+      "maxSteps": 2,
+      "maxUpstreamCalls": 2
+    }
+  ],
+  "constraints": {
+    "dataScope": "Public topic IDs, category inventory, locales and controlled navigation groups.",
+    "identity": "Public read only. No application identity required.",
+    "state": "Stateless requests with explicit ID and language handoffs.",
+    "maxUpstreamCallsPerRequest": 1,
+    "policy": "Fixed publisher origin and query allowlist. No redirects, user profiles, embedded URL fetching or HTML output."
+  },
+  "unresolved": [
+    "Verify live publisher egress on the intended MCP runtime and discovery and activation in the installed client.",
+    "Body display, content transformations and external link presentation require review against publisher terms.",
+    "Category filter behavior and hierarchy remain outside approved public tool scope.",
+    "Demographic recommendation processing requires a separate data-scope and privacy decision."
+  ]
+}

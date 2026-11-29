@@ -1,6 +1,6 @@
 import { TopicError, validate, MAX_TOPICS, TOPIC_ID } from '../../contracts/validation.js';
+import { articleFrom, catalogFrom, PUBLISHER_ORIGIN, relatedTopicsFrom } from './publisherResponse.js';
 
-const ORIGIN = 'https://odphp.health.gov';
 const LANGUAGE_NAMES = { en: 'English', es: 'Spanish' };
 const MAX_BYTES = 512 * 1024;
 const TIMEOUT_MS = 8_000;
@@ -47,21 +47,39 @@ export class MyHealthfinderAdapter {
     this.#fetch = fetchImpl;
   }
 
-  /** Read the publisher's localized topic or category inventory. */
+  /**
+   * Read the publisher's localized topic or category inventory.
+   * @returns {Promise<Array<{id: string, title: string}>>}
+   */
   async listItems(language, type) {
     validate(type === 'topic' || type === 'category', 'INVALID_INPUT');
-    return this.#request('itemlist.json', language, { type });
+    return catalogFrom(await this.#request('itemlist.json', language, { type }), type);
   }
 
-  /** Read the publisher's localized result for one official topic ID. */
+  /**
+   * Read the publisher's localized article metadata for one official topic ID.
+   * @returns {Promise<{title: string, sourceUrl: string, lastUpdated: string} | null>}
+   */
   async getTopic(language, topicId) {
+    return articleFrom(await this.#readTopic(language, topicId), topicId, language);
+  }
+
+  /**
+   * Read localized topic references associated with one official article.
+   * @returns {Promise<Array<{topicId: string, title: string}> | null>}
+   */
+  async getRelatedTopics(language, topicId) {
+    return relatedTopicsFrom(await this.#readTopic(language, topicId), topicId, language);
+  }
+
+  async #readTopic(language, topicId) {
     validate(typeof topicId === 'string' && TOPIC_ID.test(topicId), 'INVALID_INPUT');
     return this.#request('topicsearch.json', language, { topicId });
   }
 
   async #request(operationFile, language, parameters) {
     validate(typeof language === 'string' && Object.hasOwn(LANGUAGE_NAMES, language), 'INVALID_INPUT');
-    const url = new URL('/myhealthfinder/api/v4/' + operationFile, ORIGIN);
+    const url = new URL('/myhealthfinder/api/v4/' + operationFile, PUBLISHER_ORIGIN);
     url.search = new URLSearchParams({ ...parameters, lang: language }).toString();
     const signal = AbortSignal.timeout(TIMEOUT_MS);
     let response;

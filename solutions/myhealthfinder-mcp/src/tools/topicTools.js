@@ -6,6 +6,7 @@ import {
   searchInput,
   searchOutput,
   categoryOutput,
+  relatedOutput,
 } from "../contracts/topicSchemas.js";
 
 /**
@@ -98,10 +99,7 @@ export function registerTopicTools(server, service) {
       outputSchema: topicOutput,
       annotations,
     },
-    (input) => runTool(async () => {
-      const { sections, ...topic } = await service.get(input);
-      return topic;
-    }),
+    (input) => runTool(() => service.get(input)),
   );
 
   server.registerTool(
@@ -115,6 +113,19 @@ export function registerTopicTools(server, service) {
       annotations,
     },
     (input) => runTool(() => service.listCategories(input)),
+  );
+
+  server.registerTool(
+    "get_related_health_topics",
+    {
+      title: "Find related MyHealthfinder topics",
+      description:
+        "List up to ten publisher-related topics for one official topic ID and language. Pass one explicitly selected result's topicId and language to get_health_topic to open it.",
+      inputSchema: topicInput,
+      outputSchema: relatedOutput,
+      annotations,
+    },
+    (input) => runTool(() => service.getRelated(input)),
   );
 
   server.registerTool(

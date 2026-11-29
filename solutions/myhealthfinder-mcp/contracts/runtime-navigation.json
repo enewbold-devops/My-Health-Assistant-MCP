@@ -1,0 +1,321 @@
+{
+  "schemaVersion": "1.0.0",
+  "contractRegistryRevision": "sha256:a305fe16ceaf0c2b70085078ee85ee20956e910af640eff5186f1804e7887ea8",
+  "status": "approved",
+  "routes": [
+    {
+      "id": "browse_topics",
+      "skillId": "myhealthfinder-navigation",
+      "skillVersion": "1.0.0",
+      "intent": "browse_topics",
+      "topic": "Publisher topic catalog",
+      "triggers": [
+        "List five MyHealthfinder topics in English.",
+        "Show the next page of that topic catalog."
+      ],
+      "exclusions": [
+        "Private records or personal health details",
+        "Personalized diagnosis or recommendations",
+        "Write or off-origin retrieval requests"
+      ],
+      "steps": [
+        {
+          "toolId": "list_health_topics",
+          "toolVersion": "1.0.0",
+          "inputFrom": "user",
+          "handoffId": null
+        }
+      ],
+      "maxToolCalls": 1,
+      "maxUpstreamCalls": 1,
+      "stopConditions": [
+        "Ambiguous or missing input",
+        "Verified empty result or unavailable translation",
+        "Tool error or invalid data",
+        "Call budget exhausted"
+      ],
+      "responsePolicy": "Use the verified publisher title, link and update date when article metadata is returned. Keep the selected locale until the user explicitly chooses another."
+    },
+    {
+      "id": "browse_categories",
+      "skillId": "myhealthfinder-navigation",
+      "skillVersion": "1.0.0",
+      "intent": "browse_categories",
+      "topic": "Publisher category catalog",
+      "triggers": [
+        "Show MyHealthfinder categories in Spanish."
+      ],
+      "exclusions": [
+        "Private records or personal health details",
+        "Personalized diagnosis or recommendations",
+        "Write or off-origin retrieval requests"
+      ],
+      "steps": [
+        {
+          "toolId": "list_health_categories",
+          "toolVersion": "1.0.0",
+          "inputFrom": "user",
+          "handoffId": null
+        }
+      ],
+      "maxToolCalls": 1,
+      "maxUpstreamCalls": 1,
+      "stopConditions": [
+        "Ambiguous or missing input",
+        "Verified empty result or unavailable translation",
+        "Tool error or invalid data",
+        "Call budget exhausted"
+      ],
+      "responsePolicy": "Use the verified publisher title, link and update date when article metadata is returned. Keep the selected locale until the user explicitly chooses another."
+    },
+    {
+      "id": "search_group",
+      "skillId": "myhealthfinder-navigation",
+      "skillVersion": "1.0.0",
+      "intent": "search_group",
+      "topic": "Controlled navigation groups",
+      "triggers": [
+        "Find healthy living topics in Spanish.",
+        "Show more results from that same group."
+      ],
+      "exclusions": [
+        "Private records or personal health details",
+        "Personalized diagnosis or recommendations",
+        "Write or off-origin retrieval requests"
+      ],
+      "steps": [
+        {
+          "toolId": "search_health_topics",
+          "toolVersion": "1.0.0",
+          "inputFrom": "user",
+          "handoffId": null
+        }
+      ],
+      "maxToolCalls": 1,
+      "maxUpstreamCalls": 1,
+      "stopConditions": [
+        "Ambiguous or missing input",
+        "Verified empty result or unavailable translation",
+        "Tool error or invalid data",
+        "Call budget exhausted"
+      ],
+      "responsePolicy": "Use the verified publisher title, link and update date when article metadata is returned. Keep the selected locale until the user explicitly chooses another."
+    },
+    {
+      "id": "browse_and_open",
+      "skillId": "myhealthfinder-navigation",
+      "skillVersion": "1.0.0",
+      "intent": "browse_and_open",
+      "topic": "Publisher topic catalog",
+      "triggers": [
+        "List five topics and open the second one."
+      ],
+      "exclusions": [
+        "Private records or personal health details",
+        "Personalized diagnosis or recommendations",
+        "Write or off-origin retrieval requests"
+      ],
+      "steps": [
+        {
+          "toolId": "list_health_topics",
+          "toolVersion": "1.0.0",
+          "inputFrom": "user",
+          "handoffId": null
+        },
+        {
+          "toolId": "get_health_topic",
+          "toolVersion": "1.0.0",
+          "inputFrom": "handoff",
+          "handoffId": "catalog_to_detail"
+        }
+      ],
+      "maxToolCalls": 2,
+      "maxUpstreamCalls": 2,
+      "stopConditions": [
+        "Ambiguous or missing input",
+        "Verified empty result or unavailable translation",
+        "Tool error or invalid data",
+        "Call budget exhausted"
+      ],
+      "responsePolicy": "Use the verified publisher title, link and update date when article metadata is returned. Keep the selected locale until the user explicitly chooses another."
+    },
+    {
+      "id": "search_and_open",
+      "skillId": "myhealthfinder-navigation",
+      "skillVersion": "1.0.0",
+      "intent": "search_and_open",
+      "topic": "Controlled navigation groups",
+      "triggers": [
+        "Find family health topics and open the first result."
+      ],
+      "exclusions": [
+        "Private records or personal health details",
+        "Personalized diagnosis or recommendations",
+        "Write or off-origin retrieval requests"
+      ],
+      "steps": [
+        {
+          "toolId": "search_health_topics",
+          "toolVersion": "1.0.0",
+          "inputFrom": "user",
+          "handoffId": null
+        },
+        {
+          "toolId": "get_health_topic",
+          "toolVersion": "1.0.0",
+          "inputFrom": "handoff",
+          "handoffId": "search_to_detail"
+        }
+      ],
+      "maxToolCalls": 2,
+      "maxUpstreamCalls": 2,
+      "stopConditions": [
+        "Ambiguous or missing input",
+        "Verified empty result or unavailable translation",
+        "Tool error or invalid data",
+        "Call budget exhausted"
+      ],
+      "responsePolicy": "Use the verified publisher title, link and update date when article metadata is returned. Keep the selected locale until the user explicitly chooses another."
+    },
+    {
+      "id": "open_known_id",
+      "skillId": "myhealthfinder-article-grounding",
+      "skillVersion": "1.0.0",
+      "intent": "open_known_id",
+      "topic": "Official article metadata",
+      "triggers": [
+        "Open MyHealthfinder topic 527 in Spanish."
+      ],
+      "exclusions": [
+        "Private records or personal health details",
+        "Personalized diagnosis or recommendations",
+        "Write or off-origin retrieval requests"
+      ],
+      "steps": [
+        {
+          "toolId": "get_health_topic",
+          "toolVersion": "1.0.0",
+          "inputFrom": "user",
+          "handoffId": null
+        }
+      ],
+      "maxToolCalls": 1,
+      "maxUpstreamCalls": 1,
+      "stopConditions": [
+        "Ambiguous or missing input",
+        "Verified empty result or unavailable translation",
+        "Tool error or invalid data",
+        "Call budget exhausted"
+      ],
+      "responsePolicy": "Use the verified publisher title, link and update date when article metadata is returned. Keep the selected locale until the user explicitly chooses another."
+    },
+    {
+      "id": "list_related",
+      "skillId": "myhealthfinder-related-topics",
+      "skillVersion": "1.0.0",
+      "intent": "list_related",
+      "topic": "Publisher-related topic references",
+      "triggers": [
+        "Find publisher-related topics for Spanish topic 527."
+      ],
+      "exclusions": [
+        "Private records or personal health details",
+        "Personalized diagnosis or recommendations",
+        "Write or off-origin retrieval requests"
+      ],
+      "steps": [
+        {
+          "toolId": "get_related_health_topics",
+          "toolVersion": "1.0.0",
+          "inputFrom": "user",
+          "handoffId": null
+        }
+      ],
+      "maxToolCalls": 1,
+      "maxUpstreamCalls": 1,
+      "stopConditions": [
+        "Ambiguous or missing input",
+        "Verified empty result or unavailable translation",
+        "Tool error or invalid data",
+        "Call budget exhausted"
+      ],
+      "responsePolicy": "Use the verified publisher title, link and update date when article metadata is returned. Keep the selected locale until the user explicitly chooses another."
+    },
+    {
+      "id": "related_and_open",
+      "skillId": "myhealthfinder-related-topics",
+      "skillVersion": "1.0.0",
+      "intent": "related_and_open",
+      "topic": "Publisher-related topic references",
+      "triggers": [
+        "Show related topics and open the second result."
+      ],
+      "exclusions": [
+        "Private records or personal health details",
+        "Personalized diagnosis or recommendations",
+        "Write or off-origin retrieval requests"
+      ],
+      "steps": [
+        {
+          "toolId": "get_related_health_topics",
+          "toolVersion": "1.0.0",
+          "inputFrom": "user",
+          "handoffId": null
+        },
+        {
+          "toolId": "get_health_topic",
+          "toolVersion": "1.0.0",
+          "inputFrom": "handoff",
+          "handoffId": "related_to_detail"
+        }
+      ],
+      "maxToolCalls": 2,
+      "maxUpstreamCalls": 2,
+      "stopConditions": [
+        "Ambiguous or missing input",
+        "Verified empty result or unavailable translation",
+        "Tool error or invalid data",
+        "Call budget exhausted"
+      ],
+      "responsePolicy": "Use the verified publisher title, link and update date when article metadata is returned. Keep the selected locale until the user explicitly chooses another."
+    },
+    {
+      "id": "open_and_list_related",
+      "skillId": "myhealthfinder-related-topics",
+      "skillVersion": "1.0.0",
+      "intent": "open_and_list_related",
+      "topic": "Official article and its publisher references",
+      "triggers": [
+        "Open Spanish topic 527 and list related topics."
+      ],
+      "exclusions": [
+        "Private records or personal health details",
+        "Personalized diagnosis or recommendations",
+        "Write or off-origin retrieval requests"
+      ],
+      "steps": [
+        {
+          "toolId": "get_health_topic",
+          "toolVersion": "1.0.0",
+          "inputFrom": "user",
+          "handoffId": null
+        },
+        {
+          "toolId": "get_related_health_topics",
+          "toolVersion": "1.0.0",
+          "inputFrom": "handoff",
+          "handoffId": "detail_to_related"
+        }
+      ],
+      "maxToolCalls": 2,
+      "maxUpstreamCalls": 2,
+      "stopConditions": [
+        "Ambiguous or missing input",
+        "Verified empty result or unavailable translation",
+        "Tool error or invalid data",
+        "Call budget exhausted"
+      ],
+      "responsePolicy": "Use the verified publisher title, link and update date when article metadata is returned. Keep the selected locale until the user explicitly chooses another."
+    }
+  ]
+}

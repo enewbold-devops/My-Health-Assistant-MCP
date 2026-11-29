@@ -1,9 +1,11 @@
 import { z } from "zod";
 import { SEARCH_TERMS } from "../navigation/searchTerms.js";
+import { MAX_RELATED_TOPICS } from "./validation.js";
 
 const language = z.enum(["en", "es"]);
 const topicId = z.string().regex(/^[1-9][0-9]{0,9}$/);
 const offset = z.int().min(0).max(10_000);
+const topicReference = z.strictObject({ topicId, title: z.string().min(1) });
 
 export const listInput = z.strictObject(
   {
@@ -68,7 +70,7 @@ export const searchOutput = z.strictObject({
   language: language,
   term: searchTerm,
   topics: z
-    .array(z.strictObject({ topicId: topicId, title: z.string().min(1) }))
+    .array(topicReference)
     .max(50),
   total: z.int().nonnegative(),
   nextOffset: offset.nullable(),
@@ -82,3 +84,10 @@ export const categoryOutput = z.strictObject({
   total: z.int().nonnegative(),
   nextOffset: offset.nullable(),
 });
+
+export const relatedOutput = z.strictObject({
+  language,
+  topicId,
+  status: z.enum(["found", "not_found"]),
+  topics: z.array(topicReference).max(MAX_RELATED_TOPICS),
+}).refine(result => result.status === "found" || result.topics.length === 0);

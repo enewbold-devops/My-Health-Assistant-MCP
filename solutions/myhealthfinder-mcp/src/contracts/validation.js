@@ -1,5 +1,6 @@
 export const TOPIC_ID = /^[1-9][0-9]{0,9}$/;
 export const MAX_TOPICS = 10_000;
+export const MAX_RELATED_TOPICS = 10;
 
 /** Only the stable code crosses the public error boundary. */
 export class TopicError extends Error {

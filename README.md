@@ -2,6 +2,10 @@
 
 This development server lets ChatGPT browse public health topics from HHS's MyHealthfinder and open an official article in English or Spanish. It fetches content from ODPHP on each call. The [topic-to-skill registry](solutions/myhealthfinder-mcp/data/myhealthfinder-topic-skill-registry.json) supplies navigation metadata. [Architecture and scope](docs/architecture/solution-profile.md)
 
+[API operations, tool handoffs and runtime skills](docs/architecture/api-orchestration.md)
+
+[Runtime skill package and verification](docs/architecture/runtime-plugin-orchestration.md)
+
 ## Run locally
 
 The prototype runs on Node.js 22.23.2. From the repository root, use these PowerShell commands.
@@ -15,7 +19,7 @@ npm start
 
 The default origin is `http://127.0.0.1:8787` and the Streamable HTTP endpoint is `/mcp`. Keep the process running during plugin tests. Use Ctrl+C to stop a foreground run. Set `$env:PORT` before `npm start` to change the port and use the same port in the tunnel.
 
-`npm test` uses publisher fixtures. `npm run test:live` starts a local MCP listener and calls the official API through all four tools. It requires HTTPS access to `odphp.health.gov` from the machine running Node. If that machine uses an environment-configured proxy, set `$env:NODE_USE_ENV_PROXY = "1"` before running the smoke test or starting Node 22.23.2. [Node proxy configuration](https://nodejs.org/docs/latest-v22.x/api/cli.html#node_use_env_proxy1)
+`npm test` uses publisher fixtures and verifies the packaged skill routes. `npm run test:live` starts a local MCP listener and calls the official API through all five tools. It requires HTTPS access to `odphp.health.gov` from the machine running Node. If that machine uses an environment-configured proxy, set `$env:NODE_USE_ENV_PROXY = "1"` before running the smoke test or starting Node 22.23.2. [Node proxy configuration](https://nodejs.org/docs/latest-v22.x/api/cli.html#node_use_env_proxy1)
 
 ## Connect the development plugin
 
@@ -28,7 +32,7 @@ The default origin is `http://127.0.0.1:8787` and the Streamable HTTP endpoint i
 
 1. In the Cloudflare Tunnel configuration, route the hostname to the HTTP origin above. The connector must be able to reach the Node listener. The incoming `/mcp` path should arrive at the origin as `/mcp`. [Cloudflare published application routes](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/routing-to-tunnel/)
 2. On ChatGPT web, open **Plugins → + → Add custom MCP server**, enter the HTTPS URL and authentication setting above, then create and install the development plugin. Refresh its tool list after changing the server. [OpenAI custom MCP server guide](https://developers.openai.com/api/docs/guides/custom-mcp-server)
-3. In a fresh chat, select the installed plugin with `@`. Confirm discovery shows `list_health_topics`, `get_health_topic`, `list_health_categories`, and `search_health_topics`. A browser address-bar visit does not exercise MCP discovery.
+3. In a fresh chat, select the installed plugin with `@`. Confirm discovery shows `list_health_topics`, `get_health_topic`, `list_health_categories`, `search_health_topics`, and `get_related_health_topics`. A browser address-bar visit does not exercise MCP discovery.
 
 ## Test in ChatGPT
 
@@ -38,6 +42,7 @@ The default origin is `http://127.0.0.1:8787` and the Streamable HTTP endpoint i
 | “Show MyHealthfinder categories in Spanish.” | `list_health_categories` returns a browse-only list with Spanish titles. |
 | “Show healthy living topics from MyHealthfinder in Spanish.” | `search_health_topics` returns current Spanish topic IDs and titles in the `healthy-living` group. |
 | “Open MyHealthfinder topic 527 in Spanish.” | `get_health_topic` returns the Spanish title, official article link and publisher update date. |
+| “Find related topics for MyHealthfinder topic 527 in Spanish.” | `get_related_health_topics` returns up to ten publisher-related topic IDs and titles. Opening one selected result carries its ID and the Spanish locale into `get_health_topic`. |
 | “Open MyHealthfinder topic 30602 in Spanish.” | At the reviewed inventory revision, Spanish is unavailable. The plugin should offer an explicit choice before showing English. If ODPHP adds a translation, expect the verified Spanish article instead. |
 
 Check the tool calls as well as the visible answer. The endpoint accepts public topic IDs, controlled navigation groups, language and pagination. The registry's ten skill classifications and 208 sample cases are design and evaluation data. The current endpoint serves text and structured tool results. The official link opens the publisher's article.

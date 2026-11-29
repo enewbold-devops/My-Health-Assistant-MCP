@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "myhealthfinder",
+  "version": "1.0.0",
+  "description": "Find public MyHealthfinder topics, open official articles in English or Spanish, and browse publisher-related topics."
+}

@@ -44,4 +44,9 @@ test('the Node MCP server reads the live MyHealthfinder API', async t => {
   assert.equal(article.language, 'es');
   assert.equal(new URL(article.sourceUrl).origin, 'https://odphp.health.gov');
   assert.ok(Number.isFinite(Date.parse(article.lastUpdated)));
+  const related = await call('get_related_health_topics', { topicId: '527', language: 'es' });
+  assert.equal(related.status, 'found');
+  assert.equal(related.language, 'es');
+  assert.equal(related.topicId, '527');
+  assert.ok(related.topics.length <= 10);
 });
