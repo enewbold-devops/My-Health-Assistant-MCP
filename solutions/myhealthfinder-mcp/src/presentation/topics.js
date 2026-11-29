@@ -1,20 +1,18 @@
-import { readFileSync } from "node:fs";
 import { parseFragment } from "parse5";
 
 const origin = "https://odphp.health.gov";
 const source = origin + "/myhealthfinder";
 const attribution = "[![MyHealthfinder](" + origin + "/themes/custom/healthfinder/images/MyHF.svg)](" + source + ")";
-const resourceUri = "ui://myhealthfinder/topics-v1.html";
+const resourceUri = "ui://myhealthfinder/topics-v2.html";
 const mimeType = "text/html;profile=mcp-app";
-const html = readFileSync(new URL("../ui/topics.html", import.meta.url), "utf8");
 
 export const topicToolMeta = { ui: { resourceUri } };
 
 /** Register the self-contained viewer and limit its external asset access to the publisher. */
-export function registerTopicView(server) {
+export function registerTopicView(server, html) {
   const metadata = {
     ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [origin] } },
-    "openai/widgetDescription": "Bilingual topic catalog and original, dated MyHealthfinder articles."
+    "openai/widgetDescription": "Bilingual category and topic navigation and dated MyHealthfinder articles."
   };
   server.registerResource("health-topic-view", resourceUri, { mimeType, _meta: metadata }, () => ({
     contents: [{ uri: resourceUri, mimeType, text: html, _meta: metadata }]
@@ -95,4 +93,24 @@ export function presentTopic(data) {
     content: [{ type: "text", text: text + "\n\n" + attribution }],
     _meta: { article }
   };
+}
+
+/** Present a controlled-group search independently of the optional topic widget. */
+export function presentSearch(data) {
+  const spanish = data.language === "es";
+  const heading = spanish ? `Se encontraron ${data.total} temas en este grupo de navegación.` : `Found ${data.total} topics in this navigation group.`;
+  const rows = data.topics.map(({ topicId, title }) => "    " + topicId + " — " + title.replace(/[\r\n\u2028\u2029]/g, " "));
+  const note = spanish ? "La clasificación es una guía local y puede estar incompleta. Seleccione un ID para abrir el tema oficial." : "The classification is local navigation guidance and may be incomplete. Select an ID to open the official topic.";
+  const more = data.nextOffset === null ? "" : (spanish ? `Para más resultados, repita la búsqueda con offset=${data.nextOffset}.` : `For more results, repeat the search with offset=${data.nextOffset}.`);
+  return { structuredContent: data, content: [{ type: "text", text: [heading, rows.join("\n"), note, more, attribution].filter(Boolean).join("\n\n") }] };
+}
+
+/** Present publisher categories as a browse-only catalog. */
+export function presentCategories(data) {
+  const spanish = data.language === "es";
+  const heading = spanish ? `Se muestran ${data.categories.length} de ${data.total} categorías.` : `Showing ${data.categories.length} of ${data.total} categories.`;
+  const rows = data.categories.map(({ categoryId, title }) => "    " + categoryId + " — " + title.replace(/[\r\n\u2028\u2029]/g, " "));
+  const note = spanish ? "La búsqueda por categoría aún no está disponible." : "Searching by publisher category is not yet available.";
+  const more = data.nextOffset === null ? "" : (spanish ? `Para la siguiente página, use offset=${data.nextOffset}.` : `For the next page, use offset=${data.nextOffset}.`);
+  return { structuredContent: data, content: [{ type: "text", text: [heading, rows.join("\n"), note, more, attribution].filter(Boolean).join("\n\n") }] };
 }

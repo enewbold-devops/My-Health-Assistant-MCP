@@ -13,13 +13,17 @@ export function Card({ children, label }) {
 export function Button({ children, variant = 'primary', ...props }) {
   return <button className={`mhf-button mhf-button--${variant}`} type="button" {...props}>{children}</button>;
 }
+/** Shared decorative arrow for topic actions. */
+export function TopicArrowIcon() {
+  return <svg className="mhf-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+}
 export function TopicListCard({ topics = [], onSelect, onMore, loading = false, error, onRetry, language = 'en' }) {
   const es = language === 'es';
   return <Card label={es ? 'Temas de salud' : 'Health topics'}>
     <div className="mhf-eyebrow">{es ? 'Información confiable' : 'Trusted health information'}</div>
     <h2>{es ? 'Explore temas de salud' : 'Explore health topics'}</h2>
     <p className="mhf-intro">{es ? 'Elija un tema para obtener más información.' : 'Choose a topic to learn more.'}</p>
-    {loading ? <p role="status">{es ? 'Cargando temas…' : 'Loading topics…'}</p> : error ? <div role="alert"><p>{error}</p>{onRetry && <Button variant="secondary" onClick={onRetry}>{es ? 'Intentar de nuevo' : 'Try again'}</Button>}</div> : topics.length === 0 ? <p>{es ? 'No hay temas disponibles.' : 'No topics are available.'}</p> : <ul className="mhf-list">{topics.map(topic => <li key={topic.topicId}>{onSelect ? <button type="button" className="mhf-row" onClick={() => onSelect(topic)}><span>{topic.title}</span><span aria-hidden="true">↗</span></button> : <span className="mhf-row">{topic.title} · ID {topic.topicId}</span>}</li>)}</ul>}
+    {loading ? <p role="status">{es ? 'Cargando temas…' : 'Loading topics…'}</p> : error ? <div role="alert"><p>{error}</p>{onRetry && <Button variant="secondary" onClick={onRetry}>{es ? 'Intentar de nuevo' : 'Try again'}</Button>}</div> : topics.length === 0 ? <p>{es ? 'No hay temas disponibles.' : 'No topics are available.'}</p> : <ul className="mhf-list">{topics.map(topic => <li key={topic.topicId}>{onSelect ? <button type="button" className="mhf-row" onClick={() => onSelect(topic)}><span>{topic.title}</span><TopicArrowIcon /></button> : <span className="mhf-row">{topic.title} · ID {topic.topicId}</span>}</li>)}</ul>}
     {!loading && !error && onMore && <div className="mhf-actions"><Button variant="secondary" onClick={onMore}>{es ? 'Ver más temas' : 'See more topics'}</Button></div>}
   </Card>;
 }
@@ -31,7 +35,7 @@ export function TopicDetailCard({ topic, onBack, onAsk, children, language = 'en
     <h2>{topic.title}</h2>
     <p className="mhf-intro">{es ? 'Lea el artículo completo de MyHealthfinder para conocer los detalles y las fuentes.' : 'Read the full MyHealthfinder article for details and sources.'}</p>
     <p className="mhf-meta">{es ? 'Fuente: MyHealthfinder, Departamento de Salud y Servicios Humanos de EE. UU.' : 'Source: MyHealthfinder, U.S. Department of Health and Human Services'}{topic.lastUpdated ? ` · ${es ? 'Actualizado' : 'Updated'} ${topic.lastUpdated}` : ''}</p>
-    {topic.sourceUrl && <a className="mhf-source" href={topic.sourceUrl} target="_blank" rel="noreferrer">{es ? 'Leer el artículo oficial' : 'Read the official article'} <span aria-hidden="true">↗</span></a>}
+    {topic.sourceUrl && <a className="mhf-source" href={topic.sourceUrl} target="_blank" rel="noreferrer">{es ? 'Leer el artículo oficial' : 'Read the official article'} <TopicArrowIcon /></a>}
     {children}
     <div className="mhf-actions">{onAsk && <Button onClick={() => onAsk(topic)}>{es ? 'Preguntar sobre este tema' : 'Ask about this topic'}</Button>}{onBack && <Button variant="secondary" onClick={onBack}>{es ? 'Volver a los temas' : 'Back to topics'}</Button>}</div>
   </Card>;

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { presentList, presentTopic, registerTopicView, topicToolMeta } from "../src/presentation.js";
+import { readFileSync } from "node:fs";
+import { presentList, presentTopic, registerTopicView, topicToolMeta } from "../src/presentation/topics.js";
 
 const detail = {
   topicId: "527", language: "en", status: "found", title: "Official title",
@@ -10,7 +11,7 @@ const detail = {
 
 test("both tools use a registered self-contained MCP Apps resource", () => {
   let registration;
-  registerTopicView({ registerResource(...args) { registration = args; } });
+  registerTopicView({ registerResource(...args) { registration = args; } }, readFileSync(new URL("../ui/topics.html", import.meta.url), "utf8"));
   const [, uri, descriptor, read] = registration;
   assert.equal(uri, topicToolMeta.ui.resourceUri);
   const [resource] = read().contents;

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Card, TopicListCard, TopicDetailCard, UnavailableCard } from './components.jsx';
+import { Card, Button, TopicListCard, TopicDetailCard, UnavailableCard } from './components.jsx';
+import { CategoryCard, SearchCard, GROUPS } from './DiscoveryCards.jsx';
 import './kit.css';
 import './widget.css';
 
@@ -34,15 +35,17 @@ function savedResult() {
   const saved = window.openai?.widgetState?.privateContent;
   const data = saved?.result?.structuredContent;
   return saved?.version === 1 && data && ['en', 'es'].includes(data.language)
-    && (Array.isArray(data.topics) || ['found', 'not_found'].includes(data.status)) ? saved.result : null;
+    && (Array.isArray(data.categories) || Array.isArray(data.topics) || ['found', 'not_found'].includes(data.status)) ? saved.result : null;
 }
 
 /** Retain a public-result snapshot within this widget, and a small selection context for the model. */
 function persist(result) {
   const data = result.structuredContent;
-  const context = Array.isArray(data.topics)
-    ? `Viewing a ${data.language} MyHealthfinder topic catalog page.`
-    : `Viewing MyHealthfinder topic ${data.topicId} in ${data.language}; status: ${data.status}.`;
+  const context = Array.isArray(data.categories)
+    ? `Viewing a ${data.language} MyHealthfinder category page.`
+    : Array.isArray(data.topics)
+      ? (typeof data.term === 'string' ? `Viewing ${data.term} topic results in ${data.language}.` : `Viewing a ${data.language} MyHealthfinder topic catalog page.`)
+      : `Viewing MyHealthfinder topic ${data.topicId} in ${data.language}; status: ${data.status}.`;
   try { window.openai?.setWidgetState?.({ modelContent: context, privateContent: { version: 1, result } }); } catch { /* Optional host extension. */ }
 }
 
@@ -53,6 +56,8 @@ function App() {
   const [canCall, setCanCall] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(false);
+  const [selectedTerm, setSelectedTerm] = useState(restored.current?.structuredContent?.term || '');
+  const lastCall = useRef(null);
   const bridge = useRef({ origin: '*', id: 1, pending: null, ready: false, initial: false, focus: false, capabilities: {} });
   const data = result?.structuredContent;
   const language = data?.language === 'es' ? 'es' : 'en';
@@ -65,7 +70,7 @@ function App() {
     const show = value => {
       finish();
       if (value?.isError || !value?.structuredContent) { setError(true); return; }
-      setError(false); setResult(value); persist(value);
+      setError(false); if (typeof value.structuredContent.term === 'string') setSelectedTerm(value.structuredContent.term); setResult(value); persist(value);
     };
     const onMessage = event => {
       const rpc = event.data;
@@ -79,7 +84,7 @@ function App() {
         if (!b.initial && restored.current) b.initial = true;
         else { b.initial = true; show(rpc.params); }
       } else if (b.ready && rpc.method === 'ui/notifications/tool-cancelled') { finish(); setError(true); }
-      else if (b.pending && rpc.id === b.pending.id) { if (rpc.error) { finish(); setError(true); } else { b.focus = true; show(rpc.result); } }
+      else if (b.pending && rpc.id === b.pending.id) { if (rpc.error) { finish(); setError(true); } else { b.focus = !rpc.result?.isError && Boolean(rpc.result?.structuredContent); show(rpc.result); } }
       else if (rpc.id === 1 && rpc.error) setError(true);
     };
     const onClick = event => {
@@ -100,6 +105,7 @@ function App() {
     const b = bridge.current;
     if (!b.ready || !b.capabilities.serverTools || b.pending) return;
     const id = ++b.id;
+    lastCall.current = { name, args };
     b.pending = { id, timer: setTimeout(() => { b.pending = null; setPending(false); setError(true); }, 15000) };
     setError(false); setPending(true);
     window.parent.postMessage({ jsonrpc: '2.0', id, method: 'tools/call', params: { name, arguments: args } }, b.origin);
@@ -113,15 +119,27 @@ function App() {
     if (heading) { heading.tabIndex = -1; heading.focus(); }
   }, [result]);
   const controls = ready && canCall && !pending;
+  const available = ready && canCall;
   const validSource = data?.sourceUrl && safeUrl(data.sourceUrl);
   let card;
   if (!data) card = <Card label="MyHealthfinder"><p role="status">{error ? 'The result could not be loaded. Please try again in chat.' : 'Loading MyHealthfinder…'}</p></Card>;
+  else if (Array.isArray(data.categories)) card = <CategoryCard data={data} busy={pending}
+    onMore={available && data.nextOffset != null ? () => call('list_health_categories', { language, offset: data.nextOffset, limit: Math.max(1, data.categories.length) }) : undefined}
+    onExplore={available ? term => call('search_health_topics', { language, term }) : undefined} />;
+  else if (Array.isArray(data.topics) && typeof data.term === 'string') {
+    if (!GROUPS.some(group => group[0] === data.term)) card = <Card label={es ? 'Grupo no disponible' : 'Group unavailable'}><h2>{es ? 'Grupo no disponible' : 'Group unavailable'}</h2><p>{es ? 'Solicite otro grupo en el chat.' : 'Request another group in chat.'}</p></Card>;
+    else card = <SearchCard data={data} selectedTerm={selectedTerm || data.term} busy={pending}
+      onTermChange={available ? setSelectedTerm : undefined}
+      onSearch={available ? term => call('search_health_topics', { language, term, offset: 0 }) : undefined}
+      onSelect={available ? topic => call('get_health_topic', { topicId: topic.topicId, language }) : undefined}
+      onMore={available && data.nextOffset != null ? () => call('search_health_topics', { language, term: data.term, offset: data.nextOffset, limit: Math.max(1, data.topics.length) }) : undefined} />;
+  }
   else if (Array.isArray(data.topics)) card = <TopicListCard topics={data.topics} language={language} onSelect={controls ? topic => call('get_health_topic', { topicId: topic.topicId, language }) : undefined} onMore={controls && data.nextOffset != null ? () => call('list_health_topics', { language, offset: data.nextOffset, limit: data.topics.length }) : undefined} />;
   else if (data.status === 'found') {
     const date = new Intl.DateTimeFormat(language, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(data.lastUpdated));
     card = <TopicDetailCard language={language} topic={{ ...data, sourceUrl: validSource, lastUpdated: date }}><article aria-label={data.title}>{result?._meta?.article?.map((section, i) => <section key={i}>{section.title && <h2>{section.title}</h2>}{articleNodes(section.nodes)}</section>)}</article></TopicDetailCard>;
   } else card = <UnavailableCard language={language} onEnglish={es && controls ? () => call('get_health_topic', { topicId: data.topicId, language: 'en' }) : undefined} />;
-  return <main aria-busy={pending}>{card}{ready && !canCall && data && <p>{es ? 'Puedes solicitar un tema o la siguiente página en el chat.' : 'You can request a topic or the next page in chat.'}</p>}{pending && <p role="status">{es ? 'Cargando…' : 'Loading…'}</p>}{error && data && <p role="alert">{es ? 'No se pudo cargar el resultado. Inténtalo de nuevo.' : 'The result could not be loaded. Please try again.'}</p>}</main>;
+  return <main aria-busy={pending}>{card}{ready && !canCall && data && <p>{es ? 'Puedes solicitar otro resultado en el chat.' : 'You can request another result in chat.'}</p>}{pending && <p role="status">{es ? 'Cargando…' : 'Loading…'}</p>}{error && data && <div role="alert"><p>{es ? 'No se pudo cargar el resultado. Inténtalo de nuevo.' : 'The result could not be loaded. Please try again.'}</p>{available && lastCall.current && <Button variant="secondary" disabled={pending} onClick={() => call(lastCall.current.name, lastCall.current.args)}>{es ? 'Intentar de nuevo' : 'Try again'}</Button>}</div>}</main>;
 }
 
 createRoot(document.getElementById('root')).render(<App />);

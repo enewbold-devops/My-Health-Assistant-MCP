@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { TopicService } from '../src/domain.js';
+import { TopicService } from '../src/services/TopicService.js';
+import { MyHealthfinderAdapter } from '../src/adapters/myhealthfinder/MyHealthfinderAdapter.js';
+
+const createService = fetchImpl => new TopicService(new MyHealthfinderAdapter(fetchImpl));
 
 function catalog() {
   return {
@@ -26,12 +29,12 @@ function details(row = article()) {
 }
 
 const json = result => Response.json({ Result: result });
-const serviceFor = result => new TopicService(async () => json(result));
+const serviceFor = result => createService(async () => json(result));
 const spanishLookup = { topicId: '527', language: 'es' };
 
 test('pages the live inventory and enriches only IDs found in the matching registry locale', async () => {
   const calls = [];
-  const service = new TopicService(async (url, options) => {
+  const service = createService(async (url, options) => {
     calls.push(url);
     assert.equal(options.method, 'GET');
     assert.equal(options.redirect, 'error');
@@ -58,7 +61,7 @@ test('pages the live inventory and enriches only IDs found in the matching regis
 });
 
 test('returns source metadata and exact localized sections for the presentation adapter', async () => {
-  const service = new TopicService(async (url) => {
+  const service = createService(async (url) => {
     assert.equal(url.origin + url.pathname, 'https://odphp.health.gov/myhealthfinder/api/v4/topicsearch.json');
     assert.deepEqual(Object.fromEntries(url.searchParams), { topicId: '527', lang: 'es' });
     return json(details());
@@ -72,7 +75,7 @@ test('returns source metadata and exact localized sections for the presentation 
 
 test('returns an explicit localized empty result without calling another language', async () => {
   let calls = 0;
-  const service = new TopicService(async () => {
+  const service = createService(async () => {
     calls++;
     return json({ Error: 'False', Total: 0, Language: 'Spanish' });
   });
@@ -96,7 +99,7 @@ test('retains the article body when the publisher omits a section heading', asyn
 
 test('rejects invalid or extra parameters before any fetch', async () => {
   let calls = 0;
-  const service = new TopicService(() => { calls++; });
+  const service = createService(() => { calls++; });
   for (const args of [null, [], { language: 'ES' }, { language: null }, { limit: 0 }, { limit: 51 },
     { limit: '20' }, { offset: -1 }, { offset: 0.5 }, { offset: 10001 }, { age: 30 },
     Object.create({ language: 'es' })]) {
@@ -162,6 +165,59 @@ test('normalizes transport, publisher status, and body errors without exposing d
     [() => new Response(new Uint8Array([0xff]), { headers: { 'Content-Type': 'application/json' } }), 'INVALID_UPSTREAM'],
   ];
   for (const [fetchImpl, code] of upstreamCases) {
-    await assert.rejects(new TopicService(fetchImpl).list(), { code, message: code });
+    await assert.rejects(createService(fetchImpl).list(), { code, message: code });
   }
+});
+
+test('category browsing validates publisher category rows and pages without inferring hierarchy', async () => {
+  const calls = [];
+  const service = createService(async url => {
+    calls.push(url);
+    return json({ Error: 'False', Total: 2, Language: 'Spanish', Items: { Item: [
+      { Type: 'Category', Id: '10', Title: 'Primera', ParentId: '2' },
+      { Type: 'Category', Id: '11', Title: 'Segunda' }
+    ] } });
+  });
+  assert.deepEqual(await service.listCategories({ language: 'es', limit: 1 }), {
+    language: 'es', categories: [{ categoryId: '10', title: 'Primera' }], total: 2, nextOffset: 1
+  });
+  assert.equal(calls.length, 1);
+  assert.deepEqual(Object.fromEntries(calls[0].searchParams), { type: 'category', lang: 'es' });
+  await assert.rejects(createService(async () => json({ Error: 'False', Total: 1, Language: 'English',
+    Items: { Item: [{ Type: 'Topic', Id: '10', Title: 'Not a category' }] } })).listCategories(), { code: 'INVALID_UPSTREAM' });
+});
+
+test('controlled search joins curated classifications to live titles, localizes and never forwards the term', async () => {
+  const urls = [];
+  const service = createService(async url => {
+    urls.push(url);
+    return json({ Error: 'False', Total: 3, Language: 'English', Items: { Item: [
+      { Type: 'Topic', Id: '25', Title: 'Current publisher title' },
+      { Type: 'Topic', Id: '327', Title: 'Another current title' },
+      { Type: 'Topic', Id: '88888888', Title: 'Unclassified new topic' }
+    ] } });
+  });
+  const result = await service.search({ term: 'disease-prevention', limit: 1 });
+  assert.deepEqual(result, { language: 'en', term: 'disease-prevention',
+    topics: [{ topicId: '25', title: 'Current publisher title' }], total: 1, nextOffset: null });
+  assert.deepEqual(Object.fromEntries(urls[0].searchParams), { type: 'topic', lang: 'en' });
+  assert.equal(urls.length, 1);
+  assert.deepEqual((await service.search({ term: 'maternal-health' })).topics,
+    [{ topicId: '327', title: 'Another current title' }]);
+  let calls = 0;
+  const invalid = createService(() => { calls++; });
+  for (const args of [{ term: 'my private medical history' }, { term: '__proto__' },
+    { term: 'mental-health', language: 'fr' }, { term: 'mental-health', extra: 'private' },
+    { term: 'mental-health', limit: 0 }]) {
+    await assert.rejects(invalid.search(args), { code: 'INVALID_INPUT' });
+  }
+  assert.equal(calls, 0);
+});
+
+test('controlled search handles empty results and upstream errors without treating failures as empty', async () => {
+  const service = createService(async () => json({ Error: 'False', Total: 0, Language: 'Spanish' }));
+  assert.deepEqual(await service.search({ language: 'es', term: 'healthy-aging' }),
+    { language: 'es', term: 'healthy-aging', topics: [], total: 0, nextOffset: null });
+  await assert.rejects(createService(() => new Response(null, { status: 503 })).search({ term: 'healthy-aging' }),
+    { code: 'UPSTREAM_FAILURE' });
 });

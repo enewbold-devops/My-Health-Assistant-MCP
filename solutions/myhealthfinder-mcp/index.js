@@ -1,4 +1,4 @@
-import { createTopicHttpServer } from './src/server.js';
+import { createTopicHttpServer } from './src/adapters/node/server.js';
 
 const port = Number(process.env.PORT ?? '8787');
 if (!Number.isInteger(port) || port < 1 || port > 65_535) {

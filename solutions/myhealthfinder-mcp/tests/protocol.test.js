@@ -3,7 +3,7 @@ import { once } from 'node:events';
 import { request } from 'node:http';
 import { test } from 'node:test';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
-import { createTopicHttpServer } from '../src/server.js';
+import { createTopicHttpServer } from '../src/adapters/node/server.js';
 
 async function listen(t, fetchImpl) {
   const server = createTopicHttpServer({ fetchImpl });
@@ -41,18 +41,19 @@ function fixture(url) {
   return Response.json({ Result: result });
 }
 
-test('a legacy client initializes, discovers exactly two read-only tools and reads the UI resource', async t => {
+test('a legacy client initializes, discovers the four read-only tools and reads the UI resource', async t => {
   const url = await listen(t, () => assert.fail('Discovery made an upstream call'));
   const client = await connect(t, url);
   assert.equal(client.getServerVersion().name, 'myhealthfinder');
   const { tools } = await client.listTools();
-  assert.deepEqual(tools.map(tool => tool.name).sort(), ['get_health_topic', 'list_health_topics']);
+  assert.deepEqual(tools.map(tool => tool.name).sort(), ['get_health_topic', 'list_health_categories', 'list_health_topics', 'search_health_topics']);
   for (const tool of tools) {
     assert.equal(tool.annotations.readOnlyHint, true);
     assert.equal(tool.inputSchema.additionalProperties, false);
     assert.equal(tool.outputSchema.type, 'object');
+    assert.equal(tool._meta.ui.resourceUri, 'ui://myhealthfinder/topics-v2.html');
   }
-  const uri = tools[0]._meta.ui.resourceUri;
+  const uri = tools.find(tool => tool.name === 'get_health_topic')._meta.ui.resourceUri;
   const { contents } = await client.readResource({ uri });
   assert.equal(contents[0].uri, uri);
   assert.equal(contents[0].mimeType, 'text/html;profile=mcp-app');
@@ -157,4 +158,50 @@ test('the single-process listener bounds concurrent requests and recovers when c
     await Promise.all(inFlight);
   }
   assert.equal((await client.callTool(params)).structuredContent.total, 0);
+});
+
+test('controlled search hands a current catalog ID and locale to topic detail on a new call', async t => {
+  const calls = [];
+  const url = await listen(t, upstream => {
+    calls.push(upstream);
+    const result = { Error: 'False', Language: 'English', Total: 1 };
+    if (upstream.pathname.endsWith('itemlist.json')) {
+      result.Items = { Item: [{ Type: 'Topic', Id: '25', Title: 'Publisher title' }] };
+    } else {
+      result.Resources = { Resource: [{ Type: 'Topic', Id: '25', Title: 'Publisher title',
+        AccessibleVersion: 'https://odphp.health.gov/myhealthfinder/topic', LastUpdate: '1781190340',
+        Sections: { section: [{ Title: 'Details', Content: '<p>Publisher content.</p>' }] } }] };
+    }
+    return Response.json({ Result: result });
+  });
+  const client = await connect(t, url);
+  const search = await client.callTool({ name: 'search_health_topics', arguments: { term: 'disease-prevention' } });
+  assert.equal(search.isError, undefined);
+  assert.deepEqual(search.structuredContent.topics, [{ topicId: '25', title: 'Publisher title' }]);
+  const detail = await client.callTool({ name: 'get_health_topic', arguments: {
+    topicId: search.structuredContent.topics[0].topicId, language: search.structuredContent.language
+  } });
+  assert.equal(detail.structuredContent.status, 'found');
+  assert.deepEqual(Object.fromEntries(calls[0].searchParams), { type: 'topic', lang: 'en' });
+  assert.deepEqual(Object.fromEntries(calls[1].searchParams), { topicId: '25', lang: 'en' });
+  assert.match(search.content[0].text, /may be incomplete/);
+});
+
+test('category browsing returns localized categories; unapproved search arguments make no upstream request', async t => {
+  let calls = 0;
+  const url = await listen(t, upstream => {
+    calls++;
+    assert.deepEqual(Object.fromEntries(upstream.searchParams), { type: 'category', lang: 'es' });
+    return Response.json({ Result: { Error: 'False', Total: 1, Language: 'Spanish',
+      Items: { Item: [{ Type: 'Category', Id: '10', Title: 'Categoría' }] } } });
+  });
+  const client = await connect(t, url);
+  const invalid = await client.callTool({ name: 'search_health_topics', arguments: { term: 'private health details' } });
+  assert.equal(invalid.isError, true);
+  assert.doesNotMatch(JSON.stringify(invalid), /private health details/);
+  assert.equal(calls, 0);
+  const categories = await client.callTool({ name: 'list_health_categories', arguments: { language: 'es' } });
+  assert.deepEqual(categories.structuredContent.categories, [{ categoryId: '10', title: 'Categoría' }]);
+  assert.match(categories.content[0].text, /aún no está disponible/);
+  assert.equal(calls, 1);
 });
